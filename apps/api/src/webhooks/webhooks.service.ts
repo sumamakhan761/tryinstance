@@ -35,7 +35,6 @@ export class WebhooksService {
       events: ep.events,
       isActive: ep.isActive,
       displaySecret: `whsec_••••••••${ep.secret.slice(-6)}`,
-      secret: ep.secret,
       lastTriggeredAt: ep.lastTriggeredAt,
       createdAt: ep.createdAt,
     }));
