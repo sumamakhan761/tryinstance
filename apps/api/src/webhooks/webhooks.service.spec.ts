@@ -45,4 +45,38 @@ describe('WebhooksService', () => {
     mockPrisma.webhookEndpoint.findFirst.mockResolvedValueOnce(null);
     await expect(service.deleteWebhook('comp_other', 'wh_1')).rejects.toThrow(NotFoundException);
   });
+
+  it('lists webhooks with masked displaySecret and omits raw secret', async () => {
+    const createdAt = new Date('2026-01-01T00:00:00.000Z');
+    const lastTriggeredAt = new Date('2026-01-02T00:00:00.000Z');
+    mockPrisma.webhookEndpoint.findMany.mockResolvedValueOnce([
+      {
+        id: 'wh_1',
+        companyId: 'comp_1',
+        url: 'https://example.com/hook',
+        description: 'Primary hook',
+        events: ['lead.qualified'],
+        isActive: true,
+        secret: 'whsec_0123456789abcdef0123456789abcdef01234567',
+        lastTriggeredAt,
+        createdAt,
+      },
+    ]);
+
+    const res = await service.listWebhooks('comp_1');
+
+    expect(res).toEqual([
+      {
+        id: 'wh_1',
+        url: 'https://example.com/hook',
+        description: 'Primary hook',
+        events: ['lead.qualified'],
+        isActive: true,
+        displaySecret: 'whsec_••••••••234567',
+        lastTriggeredAt,
+        createdAt,
+      },
+    ]);
+    expect('secret' in res[0]).toBe(false);
+  });
 });
