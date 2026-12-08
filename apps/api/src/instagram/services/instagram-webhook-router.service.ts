@@ -131,7 +131,6 @@ export class InstagramWebhookRouterService {
     });
 
     if (!instagramAccount) return;
-
     let conversation = await this.prisma.conversation.findFirst({
       where: {
         instagramAccountId: instagramAccount.id,
@@ -439,9 +438,21 @@ export class InstagramWebhookRouterService {
     const senderId = messagingEvent.sender?.id;
     const recipientId = messagingEvent.recipient?.id;
     const message = messagingEvent.message;
+    const messageMid =
+     message?.mid ||
+    `echo_${recipientId}_${messagingEvent.timestamp || ''}_${(message?.text || '').substring(0, 32)}`;
 
     if (!recipientId || !senderId) return;
-
+     // Webhook Deduplication Guard (Redis Idempotency)
+    if (this.redisService) {
+      const isReserved = await this.redisService.reserveWebhookEvent(`echo:${messageMid}`);
+      if (!isReserved) {
+        this.logger.log(
+          `[WebhookDeduplicationGuard] Dropping duplicate echo webhook event ${messageMid}`,
+        );
+        return;
+      }
+    }
     // In an echo event, sender is our business account and recipient is the lead
     const instagramAccount = await this.prisma.instagramAccount.findFirst({
       where: {
@@ -504,18 +515,6 @@ export class InstagramWebhookRouterService {
       },
     }).catch(() => null);
 
-    const messageMid =
-      message?.mid ||
-      `echo_${messagingEvent.recipient?.id || ''}_${messagingEvent.timestamp || ''}_${(message?.text || '').substring(0, 32)}`;
-
-    // Webhook Deduplication Guard (Redis Idempotency)
-    if (this.redisService) {
-      const isReserved = await this.redisService.reserveWebhookEvent(`echo:${messageMid}`);
-      if (!isReserved) {
-        this.logger.log(`[WebhookDeduplicationGuard] Dropping duplicate echo webhook event ${messageMid}`);
-        return;
-      }
-    }
     const attachment = Array.isArray(message?.attachments) ? message.attachments[0] : null;
     const messageType = attachment?.type === 'audio' ? 'AUDIO' : attachment?.type === 'image' ? 'IMAGE' : 'TEXT';
     const messageContent = message?.text || (messageType === 'AUDIO' ? '[Voice Note]' : (messageType === 'IMAGE' ? '[Image]' : '[Message]'));
