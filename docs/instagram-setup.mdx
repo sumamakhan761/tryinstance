@@ -68,6 +68,10 @@ Before clicking **Verify and Save**, switch **App Mode** from **Development** to
 
 Click **Verify and Save**.
 
+Instance verifies the `X-Hub-Signature-256` header on every incoming webhook against `INSTAGRAM_APP_SECRET` (or `META_APP_SECRET`), in development as well as production. If the secret is missing or does not match your Meta app, Instance rejects each webhook with `401 Invalid or missing signature` and no events reach your automations or inbox.
+
+To send unsigned test payloads (for example, with `curl`) to a local API server, set `ALLOW_UNSIGNED_WEBHOOKS="true"` in `.env`. This bypass only applies when `NODE_ENV` is not `production` and the request has no signature header. Requests with an invalid signature are still rejected.
+
 ---
 
 ## Step 6: Subscribe to Webhook Fields
