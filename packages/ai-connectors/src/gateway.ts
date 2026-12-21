@@ -101,12 +101,14 @@ export class AiGatewayService {
       throw new Error('No active AI providers configured and no system key available.');
     }
 
-    // 4. Cascading execution loop
+    // 4. Cascading execution loop (capped at 3 providers, timeout clamped 1-15s)
+    const boundedCandidates = candidates.slice(0, 3);
+    const safeTimeoutMs = Math.min(Math.max(options.timeoutMs || 8000, 1000), 15000);
     let lastError: any = null;
     let fallbackFrom: AiProviderKey | undefined = undefined;
 
-    for (let i = 0; i < candidates.length; i++) {
-      const candidate = candidates[i];
+    for (let i = 0; i < boundedCandidates.length; i++) {
+      const candidate = boundedCandidates[i];
       const adapter = getProviderAdapter(candidate.providerKey, candidate.baseUrl);
 
       try {
@@ -117,7 +119,7 @@ export class AiGatewayService {
           messages: sanitizedMessages,
           temperature: request.temperature,
           maxTokens: request.maxTokens,
-          timeoutMs: options.timeoutMs,
+          timeoutMs: safeTimeoutMs,
         });
 
         // Strip rogue markdown for Instagram DMs unless JSON is specifically requested

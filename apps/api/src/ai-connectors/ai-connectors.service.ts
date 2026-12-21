@@ -442,8 +442,10 @@ export class AiConnectorsService {
       }
     }
 
+    const rawTimeout = Number(dto.circuitBreakerTimeout) || 8;
+    const safeTimeout = Math.min(Math.max(rawTimeout, 1), 15);
     currentPayload.fallbackStrategy = {
-      circuitBreakerTimeout: dto.circuitBreakerTimeout || 8,
+      circuitBreakerTimeout: safeTimeout,
       bridgeMessage: dto.bridgeMessage || "Thanks for your patience! One of our specialists will jump in shortly.",
       targetStage: dto.targetStage || undefined,
       targetTag: dto.targetTag || undefined,
