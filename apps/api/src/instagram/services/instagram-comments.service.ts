@@ -2,7 +2,10 @@ import { Injectable, Logger, Optional, Inject, forwardRef } from '@nestjs/common
 import { PrismaService } from '../../prisma/prisma.service';
 import { RedisService } from '../../redis/redis.service';
 import { InstagramMediaService } from './instagram-media.service';
-import { InstagramAutomationRunnerService } from './instagram-automation-runner.service';
+import {
+  InstagramAutomationRunnerService,
+  interpolateExecutionVariables,
+} from './instagram-automation-runner.service';
 import { WebhooksService } from '../../webhooks/webhooks.service';
 import { analyzeCommentSentiment } from '../../common/sentiment-detector';
 import { isFuzzyKeywordMatch } from '../../common/fuzzy-match';
@@ -404,10 +407,7 @@ export class InstagramCommentsService {
             replyText = replyText.replace(/\{\{promo\}\}/gi, promoVal);
           }
 
-          for (const [varName, varVal] of Object.entries(executionVariables)) {
-            replyText = replyText.replace(new RegExp(`\\{\\{${varName}\\}\\}`, 'gi'), String(varVal));
-            replyText = replyText.replace(new RegExp(`\\{${varName}\\}`, 'gi'), String(varVal));
-          }
+          replyText = interpolateExecutionVariables(replyText, executionVariables);
 
           // If there are DM nodes in this execution, comment reply is NOT the terminal step
           const isTerminalStep = dmNodes.length === 0;
@@ -483,10 +483,7 @@ export class InstagramCommentsService {
             replyText = replyText.replace(/\{\{promo\}\}/gi, promoVal);
           }
 
-          for (const [varName, varVal] of Object.entries(executionVariables)) {
-            replyText = replyText.replace(new RegExp(`\\{\\{${varName}\\}\\}`, 'gi'), String(varVal));
-            replyText = replyText.replace(new RegExp(`\\{${varName}\\}`, 'gi'), String(varVal));
-          }
+          replyText = interpolateExecutionVariables(replyText, executionVariables);
 
           const delaySec = isLive
             ? 0
