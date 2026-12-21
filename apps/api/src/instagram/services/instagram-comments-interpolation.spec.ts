@@ -4,6 +4,11 @@ import { InstagramCommentsService } from './instagram-comments.service';
 describe('InstagramCommentsService - execution variable interpolation', () => {
   it('safely interpolates regex metacharacters in comment reply and DM templates', async () => {
     const createdJobs: Array<{ jobType: string; payload: { message: string } }> = [];
+    const profile = {
+      id: 'prof_1',
+      username: 'ada',
+      fullName: 'Ada Lovelace',
+    };
     const mockPrisma = {
       instagramAccount: {
         findFirst: vi.fn().mockResolvedValue({
@@ -13,11 +18,11 @@ describe('InstagramCommentsService - execution variable interpolation', () => {
         }),
       },
       instagramUserProfile: {
-        upsert: vi.fn().mockResolvedValue({
-          id: 'prof_1',
-          username: 'ada',
-          fullName: 'Ada Lovelace',
-        }),
+        upsert: vi.fn().mockResolvedValue(profile),
+        findUnique: vi.fn().mockResolvedValue(profile),
+      },
+      instagramScheduledPost: {
+        findFirst: vi.fn().mockResolvedValue(null),
       },
       automation: {
         findMany: vi.fn().mockResolvedValue([
@@ -32,7 +37,7 @@ describe('InstagramCommentsService - execution variable interpolation', () => {
               },
               {
                 nodeId: 'reply_1',
-                type: 'ACTION_COMMENT_REPLY',
+                type: 'ACTION_REPLY_COMMENT',
                 config: { message: 'Price is {{price($)}} for {item[0]}!' },
               },
               {
@@ -45,7 +50,11 @@ describe('InstagramCommentsService - execution variable interpolation', () => {
         ]),
       },
       automationExecution: {
+        findFirst: vi.fn().mockResolvedValue(null),
         create: vi.fn().mockResolvedValue({ id: 'exec_1' }),
+      },
+      conversation: {
+        upsert: vi.fn().mockResolvedValue({ id: 'conv_1' }),
       },
       backgroundJob: {
         create: vi.fn().mockImplementation(async ({ data }) => {
@@ -56,8 +65,9 @@ describe('InstagramCommentsService - execution variable interpolation', () => {
     };
 
     const mockRunner = {
-      resolveExecutableActionNodes: vi.fn().mockImplementation(async (_nodes, _start, ctx) => {
-        ctx.variables = { 'price($)': '$19.99', 'item[0]': 'Pro Plan' };
+      resolveExecutableActionNodes: vi.fn().mockImplementation(async (nodes, _start, ctx) => {
+        Object.assign(ctx.variables, { 'price($)': '$19.99', 'item[0]': 'Pro Plan' });
+        return nodes.filter((n: { type: string }) => n.type !== 'TRIGGER_COMMENT');
       }),
     };
 
@@ -76,7 +86,7 @@ describe('InstagramCommentsService - execution variable interpolation', () => {
         from: { id: 'commenter_1', username: 'ada' },
         media: { id: 'media_1' },
       },
-      true,
+      false,
     );
 
     const replyJob = createdJobs.find((j) => j.jobType === 'REPLY_COMMENT');
