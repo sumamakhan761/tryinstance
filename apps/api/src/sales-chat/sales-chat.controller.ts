@@ -355,6 +355,7 @@ export class SalesChatController {
   }
 
   @Post('conversations/:conversationId/sync-meta')
+  @Roles('OWNER', 'ADMIN', 'MAINTAINER')
   async syncMetaConversation(
     @CurrentUser() user: any,
     @Param('conversationId') conversationId: string,
@@ -364,12 +365,14 @@ export class SalesChatController {
   }
 
   @Post('sync-all-meta')
+  @Roles('OWNER', 'ADMIN', 'MAINTAINER')
   async syncAllMeta(@CurrentUser() user: any) {
     const companyId = this.getCompanyId(user);
     return this.salesChatService.syncAllMetaConversations(companyId);
   }
 
   @Post('conversations/:conversationId/self-reflection')
+  @Roles('OWNER', 'ADMIN', 'MAINTAINER')
   async runSelfReflection(
     @CurrentUser() user: any,
     @Param('conversationId') conversationId: string,
