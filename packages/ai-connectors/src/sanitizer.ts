@@ -103,10 +103,7 @@ export function sanitizeDmOutput(rawText: string, options?: SanitizeDmOptions): 
       }
 
       const normalizedCandidate = cleanUrl.replace(/\/+$/, '').toLowerCase();
-      const isAllowed = normalizedAllowed.has(normalizedCandidate) ||
-        Array.from(normalizedAllowed).some(
-          (allowed) => normalizedCandidate.startsWith(allowed) || allowed.startsWith(normalizedCandidate)
-        );
+      const isAllowed = normalizedAllowed.has(normalizedCandidate);
 
       if (isAllowed) {
         return cleanUrl + trailingPunct;
