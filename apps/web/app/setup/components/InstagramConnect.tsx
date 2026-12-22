@@ -134,7 +134,7 @@ export default function InstagramConnect({
       <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
         Instagram Business Account <span className="text-rose-500">*</span>
       </label>
-      <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/70 p-5 shadow-sm backdrop-blur-md transition-all">
+      <div className="relative overflow-hidden rounded-2xl bg-white/85 p-5 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.04)] backdrop-blur-md transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_2px_6px_-1px_rgba(0,0,0,0.06),0_8px_20px_-10px_rgba(37,99,235,0.12)]">
         {/* Subtle decorative gradient top bar */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-400 via-rose-500 to-purple-600" />
 
@@ -240,9 +240,9 @@ export default function InstagramConnect({
                       type="button"
                       onClick={handleConnect}
                       disabled={isConnecting}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 transition-all cursor-pointer"
+                      className="t-btn-primary group inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold outline-none focus-visible:ring-3 focus-visible:ring-blue-400/50 disabled:opacity-60 cursor-pointer"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isConnecting ? "animate-spin" : ""}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 ${isConnecting ? "animate-spin" : "transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-180"}`} />
                       <span>{isConnecting ? "Connecting…" : "Reconnect Instagram"}</span>
                     </button>
                   ) : (
@@ -251,9 +251,9 @@ export default function InstagramConnect({
                       onClick={handleConnect}
                       disabled={isConnecting}
                       title="Reconnect or refresh Meta access token (e.g. if you changed your password)"
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm disabled:opacity-50 transition-all cursor-pointer"
+                      className="t-btn-outline group inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs font-semibold outline-none focus-visible:ring-3 focus-visible:ring-blue-400/50 disabled:opacity-60 cursor-pointer"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${isConnecting ? "animate-spin" : ""}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 text-blue-600 ${isConnecting ? "animate-spin" : "transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-180"}`} />
                       <span>{isConnecting ? "Connecting…" : "Reconnect Account"}</span>
                     </button>
                   )}
@@ -275,7 +275,7 @@ export default function InstagramConnect({
               type="button"
               onClick={handleConnect}
               disabled={isConnecting}
-              className="mt-3 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-rose-500/20 hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-purple-500/30 disabled:opacity-50 transition-all cursor-pointer shrink-0"
+              className="mt-3 sm:mt-0 inline-flex items-center justify-center gap-2 rounded-[0.625rem] bg-gradient-to-r from-amber-500 via-rose-500 to-purple-600 px-5 py-2.5 text-xs font-bold text-white shadow-[0_0_0_1px_rgba(147,51,234,0.35),inset_0_1px_0_rgba(255,255,255,0.28),0_2px_4px_rgba(225,29,72,0.18),0_6px_16px_-6px_rgba(147,51,234,0.35)] hover:brightness-105 active:scale-[0.985] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-purple-400/50 disabled:opacity-60 transition-[transform,filter,box-shadow] duration-150 cursor-pointer shrink-0"
             >
               {isConnecting ? (
                 <>
