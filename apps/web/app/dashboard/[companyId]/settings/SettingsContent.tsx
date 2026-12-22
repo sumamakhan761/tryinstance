@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { motion, AnimatePresence, MotionConfig } from "framer-motion";
 import BasicInformation from "./components/BasicInformation";
 import SalesPromptSettings from "./components/SalesPromptSettings";
 import RoleManagement from "./components/RoleManagement";
@@ -41,6 +42,7 @@ export default function SettingsContent({
   const posthog = usePostHog();
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="p-4 sm:p-6 lg:p-8 max-w-6xl mx-auto space-y-6">
       {/* Settings Page Header (Wharf style) */}
       <header className="flex flex-col sm:flex-row sm:items-center justify-between pb-5 border-b border-slate-200/70 gap-3">
@@ -60,37 +62,65 @@ export default function SettingsContent({
         </div>
       </header>
 
-      {/* Segmented Tab Navigation (Wharf / Rapport style) */}
+      {/* Segmented Tab Navigation with shared-element sliding pill */}
       <div className="w-full overflow-x-auto custom-scrollbar pb-1">
-        <div className="seg-track p-1 inline-flex flex-nowrap min-w-max">
-          {SETTINGS_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${activeTab === tab.id
-                ? "seg-pill-active"
-                : "text-slate-600 hover:text-slate-900"
+        <div
+          role="tablist"
+          aria-label={t("title")}
+          className="seg-track relative p-1 inline-flex flex-nowrap min-w-max"
+        >
+          {SETTINGS_TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50 ${
+                  isActive
+                    ? "text-blue-700"
+                    : "text-slate-600 hover:text-blue-700/80"
                 }`}
-            >
-              {t(tab.labelKey)}
-            </button>
-          ))}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="settings-active-tab-pill"
+                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(29,78,216,0.12)] ring-1 ring-blue-700/15"
+                  />
+                )}
+                <span className="relative z-10">{t(tab.labelKey)}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Main Settings Panel */}
-      <section className="glass-panel p-6 sm:p-8">
-        {activeTab === "basic" && <BasicInformation />}
-        {activeTab === "salesPrompt" && <SalesPromptSettings />}
-        {activeTab === "role" && <RoleManagement userRole={userRole} />}
-        {activeTab === "pipeline" && <PipelineSettings />}
-        {activeTab === "aiConnectors" && <AiConnectorsSettings />}
-        {activeTab === "emailConnectors" && <EmailConnectorsSettings />}
-        {activeTab === "icebreakers" && <IcebreakerSettings />}
-        {activeTab === "apiKeys" && <ApiKeysSettings />}
-        {activeTab === "webhooks" && <WebhooksSettings />}
+      <section className="glass-panel p-6 sm:p-8 overflow-x-clip">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -2 }}
+            transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+          >
+            {activeTab === "basic" && <BasicInformation />}
+            {activeTab === "salesPrompt" && <SalesPromptSettings />}
+            {activeTab === "role" && <RoleManagement userRole={userRole} />}
+            {activeTab === "pipeline" && <PipelineSettings />}
+            {activeTab === "aiConnectors" && <AiConnectorsSettings />}
+            {activeTab === "emailConnectors" && <EmailConnectorsSettings />}
+            {activeTab === "icebreakers" && <IcebreakerSettings />}
+            {activeTab === "apiKeys" && <ApiKeysSettings />}
+            {activeTab === "webhooks" && <WebhooksSettings />}
+          </motion.div>
+        </AnimatePresence>
       </section>
     </div>
+    </MotionConfig>
   );
 }
