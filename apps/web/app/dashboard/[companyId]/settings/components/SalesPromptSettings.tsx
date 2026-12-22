@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { logger } from "@/lib/logger";
 import { toast } from "@/lib/toast";
 import {
   Sparkles,
   Save,
+  Check,
   Loader2,
   ImageIcon,
   ShieldAlert,
@@ -37,6 +39,7 @@ export default function SalesPromptSettings() {
   const [salesPrompt, setSalesPrompt] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
 
   // Profile Context checkboxes
   const [profileContext, setProfileContext] = useState({
@@ -337,6 +340,8 @@ export default function SalesPromptSettings() {
         throw new Error(err.error || "Failed to update global sales settings");
       }
 
+      setJustSaved(true);
+      setTimeout(() => setJustSaved(false), 1800);
       toast.success(
         "Sales Settings Saved",
         "Your Master AI Sales Prompt and Objection Playbook have been updated successfully."
@@ -372,7 +377,9 @@ export default function SalesPromptSettings() {
       const data = await res.json();
       if (data.url) {
         onUploaded(data.url);
-        toast.success("File uploaded", `${file.name} uploaded successfully.`);
+        setJustSaved(true);
+      setTimeout(() => setJustSaved(false), 1800);
+      toast.success("File uploaded", `${file.name} uploaded successfully.`);
       }
     } catch (err: any) {
       toast.error("Upload failed", err.message || "Could not upload file.");
@@ -490,15 +497,15 @@ export default function SalesPromptSettings() {
           type="button"
           onClick={() => handleSave()}
           disabled={isSaving}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-xs hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 transition-all cursor-pointer self-start sm:self-auto shrink-0"
+          className="t-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-xs sm:text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-blue-400/50 disabled:opacity-60 cursor-pointer self-start sm:self-auto shrink-0"
         >
-          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : justSaved ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
           <span>{isSaving ? "Saving Settings..." : "Save Sales Settings"}</span>
         </button>
       </div>
 
-      {/* Feature 7-10: Subsystem Navigation Tabs */}
-      <div className="flex items-center gap-1.5 p-1.5 bg-slate-100 rounded-2xl overflow-x-auto">
+      {/* Feature 7-10: Subsystem Navigation Tabs with shared-element sliding pill */}
+      <div className="seg-track relative p-1 inline-flex flex-nowrap overflow-x-auto max-w-full no-scrollbar">
         {[
           { id: "prompt", label: "Prompt & Voice", icon: Sparkles },
           { id: "assets", label: "Master Asset Library", icon: ImageIcon },
@@ -513,17 +520,26 @@ export default function SalesPromptSettings() {
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id as any)}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${isActive
-                ? "bg-white text-blue-600 shadow-xs"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
-                }`}
+              className={`relative flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50 ${
+                isActive
+                  ? "text-blue-700"
+                  : "text-slate-600 hover:text-blue-700/80"
+              }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isActive ? "text-blue-600" : "text-slate-500"}`} />
-              <span>{t.label}</span>
+              {isActive && (
+                <motion.span
+                  layoutId="sales-prompt-subtab-pill"
+                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                  className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(29,78,216,0.12)] ring-1 ring-blue-700/15"
+                />
+              )}
+              <Icon className={`relative z-10 w-3.5 h-3.5 ${isActive ? "text-blue-600" : "text-slate-500"}`} />
+              <span className="relative z-10">{t.label}</span>
               {t.badge && (
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[9px] font-bold ${isActive ? "bg-blue-100 text-blue-700" : "bg-slate-200 text-slate-700"
-                    }`}
+                  className={`relative z-10 px-1.5 py-0.5 rounded-full text-[9px] font-bold tnum ${
+                    isActive ? "bg-blue-100 text-blue-700" : "bg-slate-200/80 text-slate-700"
+                  }`}
                 >
                   {t.badge}
                 </span>
@@ -533,7 +549,14 @@ export default function SalesPromptSettings() {
         })}
       </div>
 
-
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={activeTab}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -2 }}
+          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+        >
       {activeTab === "prompt" && (
         <PromptVoiceTab
           salesPrompt={salesPrompt}
@@ -604,6 +627,8 @@ export default function SalesPromptSettings() {
           simTelemetry={simTelemetry}
         />
       )}
+        </motion.div>
+      </AnimatePresence>
 
       {/* Save Button Footer */}
       <div className="flex justify-end pt-2 pb-8">
@@ -611,9 +636,9 @@ export default function SalesPromptSettings() {
           type="button"
           onClick={() => handleSave()}
           disabled={isSaving}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-xs hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:opacity-50 transition-all cursor-pointer"
+          className="t-btn-primary inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-blue-400/50 disabled:opacity-60 cursor-pointer"
         >
-          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : justSaved ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />}
           <span>{isSaving ? "Saving Settings..." : "Save Sales Prompt & Asset Library"}</span>
         </button>
       </div>
