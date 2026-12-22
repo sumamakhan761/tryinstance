@@ -153,6 +153,85 @@ body {
   border: 1px solid rgba(29, 78, 216, 0.16);
 }
 
+/* Tactile Light-Mode Buttons (learned from Aceternity .t-surface, adapted to Instance white & blue) */
+.t-btn-primary,
+.t-btn-outline {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0.625rem;
+  background-clip: padding-box;
+  user-select: none;
+}
+
+.t-btn-primary::before,
+.t-btn-outline::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  pointer-events: none;
+  transition: transform 0.12s cubic-bezier(0.23, 1, 0.32, 1), filter 0.15s ease, box-shadow 0.15s ease;
+}
+
+.t-btn-primary {
+  color: #ffffff;
+}
+
+.t-btn-primary::before {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 50%) padding-box,
+    linear-gradient(#3f80ff, #2867f2) padding-box,
+    linear-gradient(#77a5ff, #1c54d6) border-box,
+    linear-gradient(#3f80ff, #2867f2) border-box;
+  box-shadow:
+    0 0 0 1px #1a4bc2,
+    inset 0 -3px 6px -3px rgba(8, 32, 110, 0.18),
+    0 1px 1px 0 rgba(16, 54, 160, 0.12),
+    0 2px 4px 0 rgba(16, 54, 160, 0.16);
+}
+
+.t-btn-primary:hover:not(:disabled)::before {
+  filter: brightness(1.04);
+  box-shadow:
+    0 0 0 1px #1a4bc2,
+    inset 0 -3px 6px -3px rgba(8, 32, 110, 0.18),
+    0 2px 4px 0 rgba(16, 54, 160, 0.16),
+    0 6px 16px -6px rgba(37, 99, 235, 0.45);
+}
+
+.t-btn-primary:active:not(:disabled)::before {
+  transform: scale(0.985);
+}
+
+.t-btn-outline {
+  color: #17191a;
+}
+
+.t-btn-outline::before {
+  background:
+    linear-gradient(#ffffff, #f7f7f8) padding-box,
+    linear-gradient(rgba(255, 255, 255, 0), rgba(0, 0, 0, 0.06)) border-box;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.09),
+    0 1px 1px 0 rgba(0, 0, 0, 0.03),
+    0 2px 4px 0 rgba(0, 0, 0, 0.04);
+}
+
+.t-btn-outline:hover:not(:disabled)::before {
+  background:
+    linear-gradient(#ffffff, #f1f5f9) padding-box,
+    linear-gradient(rgba(255, 255, 255, 0), rgba(0, 0, 0, 0.08)) border-box;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.12),
+    0 2px 4px 0 rgba(0, 0, 0, 0.05);
+}
+
+.t-btn-outline:active:not(:disabled)::before {
+  transform: scale(0.985);
+}
+
 /* Custom Scrollbar Styles */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
