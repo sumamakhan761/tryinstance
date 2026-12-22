@@ -63,6 +63,29 @@ describe('sanitizer', () => {
       expect(cleaned).not.toContain('https://youtube.com/watch?v=12345');
       expect(cleaned).not.toContain('https://buy.stripe.com/abc');
     });
+
+    it('enforces exact URL allowlist matching and blocks prefix/lookalike bypasses', () => {
+      const allowed = ['https://cal.com/sumama'];
+      const raw = [
+        'Allowed exact: https://cal.com/sumama/',
+        'Allowed case: HTTPS://CAL.COM/SUMAMA',
+        'Blocked suffix: https://cal.com/sumama-scam',
+        'Blocked subpath: https://cal.com/sumama/30min',
+        'Blocked domain: https://cal.com.evil.com',
+        'Blocked userinfo: https://cal.com@evil.com',
+        'Blocked parent: https://cal.com',
+      ].join('\n');
+
+      const cleaned = sanitizeDmOutput(raw, { allowedUrls: allowed });
+
+      expect(cleaned).toContain('https://cal.com/sumama/');
+      expect(cleaned).toContain('HTTPS://CAL.COM/SUMAMA');
+      expect(cleaned).not.toContain('https://cal.com/sumama-scam');
+      expect(cleaned).not.toContain('https://cal.com/sumama/30min');
+      expect(cleaned).not.toContain('https://cal.com.evil.com');
+      expect(cleaned).not.toContain('https://cal.com@evil.com');
+      expect(cleaned).not.toMatch(/Blocked parent:\s*https:\/\/cal\.com(?:\s|$)/);
+    });
   });
 
   describe('extractAllowedUrlsFromAssets', () => {
