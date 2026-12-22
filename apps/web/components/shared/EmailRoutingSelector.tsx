@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Mail, Layers, Tag, Loader2, Sparkles } from "lucide-react";
 import { EmailConnectorDto, EmailRemoteList, EmailProviderKey } from "@instance/types";
+import { TactileSelect } from "@/components/ui/TactileSelect";
 
 export interface EmailRoutingConfig {
   targetAudienceListId?: string | null;
@@ -160,20 +161,18 @@ export function EmailRoutingSelector({
             <Layers className="w-3.5 h-3.5 text-slate-500" />
             <span>Local Audience List (CRM)</span>
           </label>
-          <select
+          <TactileSelect
+            className="w-full"
             value={value.targetAudienceListId || ""}
-            onChange={(e) =>
-              onChange({ targetAudienceListId: e.target.value || null })
-            }
-            className="w-full text-xs rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-800 font-medium focus:border-blue-500 focus:outline-none cursor-pointer"
-          >
-            <option value="">General Inbound (Default)</option>
-            {audienceLists.map((list) => (
-              <option key={list.id} value={list.id}>
-                {list.name}
-              </option>
-            ))}
-          </select>
+            options={[
+              { value: "", label: "General Inbound (Default)" },
+              ...audienceLists.map((list) => ({
+                value: list.id,
+                label: list.name,
+              })),
+            ]}
+            onChange={(val) => onChange({ targetAudienceListId: val || null })}
+          />
           <p className="text-[10px] text-slate-400 mt-1">
             Always saved securely in your internal CRM database.
           </p>
@@ -185,25 +184,25 @@ export function EmailRoutingSelector({
             <Sparkles className="w-3.5 h-3.5 text-blue-500" />
             <span>Sync to Email Provider</span>
           </label>
-          <select
+          <TactileSelect
+            className="w-full"
             value={value.emailConnectorId || ""}
-            onChange={(e) => {
-              const nextConnectorId = e.target.value || null;
+            options={[
+              { value: "", label: "None (Local CRM Only)" },
+              ...connectors.map((conn) => ({
+                value: conn.id,
+                label: `${conn.name || conn.providerKey} (${conn.providerKey.toUpperCase()})${
+                  conn.isDefault ? " [Default]" : ""
+                }`,
+              })),
+            ]}
+            onChange={(val) =>
               onChange({
-                emailConnectorId: nextConnectorId,
+                emailConnectorId: val || null,
                 targetProviderListId: null, // Reset remote list when changing provider
-              });
-            }}
-            className="w-full text-xs rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-800 font-medium focus:border-blue-500 focus:outline-none cursor-pointer"
-          >
-            <option value="">None (Local CRM Only)</option>
-            {connectors.map((conn) => (
-              <option key={conn.id} value={conn.id}>
-                {conn.name || conn.providerKey} ({conn.providerKey.toUpperCase()})
-                {conn.isDefault ? " [Default]" : ""}
-              </option>
-            ))}
-          </select>
+              })
+            }
+          />
           <p className="text-[10px] text-slate-400 mt-1">
             Simultaneous direct push via live provider API.
           </p>
@@ -227,21 +226,20 @@ export function EmailRoutingSelector({
           </div>
 
           {remoteLists.length > 0 ? (
-            <select
+            <TactileSelect
+              className="w-full"
               value={value.targetProviderListId || ""}
-              onChange={(e) =>
-                onChange({ targetProviderListId: e.target.value || null })
-              }
-              className="w-full text-xs rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-slate-800 font-medium focus:border-blue-500 focus:outline-none cursor-pointer"
-            >
-              <option value="">{getRemotePlaceholder()}</option>
-              {remoteLists.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} {item.type ? `(${item.type})` : ""}{" "}
-                  {item.memberCount !== undefined ? `[${item.memberCount}]` : ""}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: "", label: getRemotePlaceholder() },
+                ...remoteLists.map((item) => ({
+                  value: item.id,
+                  label: `${item.name}${item.type ? ` (${item.type})` : ""}${
+                    item.memberCount !== undefined ? ` [${item.memberCount}]` : ""
+                  }`,
+                })),
+              ]}
+              onChange={(val) => onChange({ targetProviderListId: val || null })}
+            />
           ) : (
             <div className="space-y-1">
               <input
