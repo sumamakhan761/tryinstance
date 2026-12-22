@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
+import { Check, Loader2 } from "lucide-react";
 import { logger } from "@/lib/logger";
 import { toast } from "@/lib/toast";
 
@@ -25,6 +26,7 @@ export default function BasicInformation() {
   const [company, setCompany] = useState<Company | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     instagramHandle: "",
@@ -80,6 +82,8 @@ export default function BasicInformation() {
 
       const data = await response.json();
       setCompany(data.company);
+      setJustSaved(true);
+      setTimeout(() => setJustSaved(false), 1800);
       toast.success(
         t("updateSuccess"),
         t("updateSuccessDesc")
@@ -218,9 +222,14 @@ export default function BasicInformation() {
           <button
             type="submit"
             disabled={isSaving}
-            className="cursor-pointer rounded-xl bg-blue-600 px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-blue-500/25 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30 disabled:cursor-not-allowed disabled:opacity-50 transition-all active:scale-95"
+            className="t-btn-primary inline-flex cursor-pointer items-center justify-center gap-2 px-6 py-2.5 text-xs sm:text-sm font-semibold outline-none focus-visible:ring-3 focus-visible:ring-blue-400/50 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isSaving ? t("saving") : t("saveProfile")}
+            {isSaving ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : justSaved ? (
+              <Check className="h-4 w-4" />
+            ) : null}
+            <span>{isSaving ? t("saving") : t("saveProfile")}</span>
           </button>
         </div>
       </form>
