@@ -1,6 +1,19 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Phone,
+  Video,
+  Camera,
+  Mic,
+  Image as ImageIcon,
+  Smile,
+  Wifi,
+  RotateCcw,
+} from "lucide-react";
 import { logger } from "@/lib/logger";
 import { toast } from "@/lib/toast";
 
@@ -509,110 +522,170 @@ export default function IcebreakerSettings() {
           </div>
         </div>
 
-        {/* Right: Live Instagram Mobile Simulator */}
+        {/* Right: Realistic iPhone Instagram DM Simulator */}
         <div className="lg:col-span-5 sticky top-6">
-          <div className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200 shadow-xl max-w-sm mx-auto text-slate-900">
-            {/* Phone Speaker & Camera notch */}
-            <div className="w-24 h-3.5 bg-slate-200/80 rounded-full mx-auto mb-4" />
-
-            {/* Instagram DM Header */}
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 px-1">
-              <div className="flex items-center gap-2.5">
-                <svg className="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-                <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 p-[1.5px]">
-                  <div className="w-full h-full rounded-full bg-white flex items-center justify-center text-[10px] font-bold text-slate-800">
-                    {account?.username ? account.username.charAt(0).toUpperCase() : "I"}
+          <div className="mx-auto w-full max-w-[330px] rounded-[3rem] bg-slate-900 p-[10px] shadow-[0_0_0_1px_rgba(15,23,42,0.22),0_24px_60px_-18px_rgba(15,23,42,0.35),0_4px_12px_rgba(15,23,42,0.12)]">
+            {/* Inner iPhone Screen */}
+            <div className="flex h-[600px] flex-col overflow-hidden rounded-[2.4rem] bg-white text-slate-900">
+              {/* iOS Status Bar + Dynamic Island */}
+              <div className="relative flex items-center justify-between px-6 pt-3 pb-2 shrink-0">
+                <span className="text-[11px] font-bold tracking-tight text-slate-900 tnum">9:41</span>
+                <div className="absolute left-1/2 top-2.5 h-[22px] w-[84px] -translate-x-1/2 rounded-full bg-slate-950" />
+                <div className="flex items-center gap-1.5 text-slate-900">
+                  <div className="flex items-end gap-[1.5px] h-2.5">
+                    <span className="w-[2px] h-1 rounded-full bg-slate-900" />
+                    <span className="w-[2px] h-1.5 rounded-full bg-slate-900" />
+                    <span className="w-[2px] h-2 rounded-full bg-slate-900" />
+                    <span className="w-[2px] h-2.5 rounded-full bg-slate-900" />
                   </div>
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-900 leading-none">{account?.username || "your_brand"}</p>
-                  <p className="text-[10px] text-slate-500 leading-tight mt-0.5">Instagram Business</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 text-slate-500">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-              </div>
-            </div>
-
-            {/* Simulator Screen Content */}
-            <div className="py-6 px-1 flex flex-col justify-between min-h-[380px]">
-              {/* Account Profile Card */}
-              <div className="text-center space-y-2 py-4">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 p-[2px] mx-auto">
-                  <div className="w-full h-full rounded-full bg-slate-100 flex items-center justify-center text-lg font-bold text-slate-800">
-                    {account?.username ? account.username.charAt(0).toUpperCase() : "I"}
-                  </div>
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">{account?.username || "Your Instagram Brand"}</h4>
-                  <p className="text-[11px] text-slate-500">Instagram • 24h average reply time</p>
-                </div>
-              </div>
-
-              {/* Simulated chat thread */}
-              {simulatedChat.length > 0 && (
-                <div className="space-y-2 my-2">
-                  {simulatedChat.map((msg, i) => (
-                    <div
-                      key={i}
-                      className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
-                    >
-                      <div
-                        className={`max-w-[80%] px-3 py-2 rounded-2xl text-xs ${msg.sender === "user"
-                          ? "bg-blue-600 text-white rounded-br-xs"
-                          : "bg-slate-100 text-slate-800 border border-slate-200 rounded-bl-xs"
-                          }`}
-                      >
-                        {msg.text}
-                      </div>
+                  <Wifi className="h-3 w-3 stroke-[2.5]" />
+                  <div className="flex items-center gap-[1px]">
+                    <div className="h-2.5 w-4.5 rounded-[3px] border border-slate-900/70 p-[1px]">
+                      <div className="h-full w-full rounded-[1.5px] bg-slate-900" />
                     </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Icebreaker interactive buttons */}
-              <div className="space-y-2 pt-4">
-                <p className="text-[10px] text-slate-500 text-center uppercase tracking-wider font-semibold">
-                  Frequently Asked Questions
-                </p>
-
-                {icebreakers.length === 0 ? (
-                  <p className="text-center text-[11px] text-slate-400 py-4 italic">
-                    Add icebreaker questions on the left to preview them here.
-                  </p>
-                ) : (
-                  <div className="flex flex-col gap-1.5">
-                    {icebreakers.map((ib, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        onClick={() => handleSimulateClick(ib)}
-                        className="w-full px-3.5 py-2 text-left rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-medium text-slate-800 transition-all flex items-center justify-between group cursor-pointer"
-                      >
-                        <span className="truncate">{ib.question || `Icebreaker Question #${i + 1}`}</span>
-                        <svg className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 shrink-0 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                        </svg>
-                      </button>
-                    ))}
+                    <div className="h-1 w-[1.5px] rounded-r-full bg-slate-900/70" />
                   </div>
-                )}
-              </div>
-            </div>
-
-            {/* Simulated DM Input Footer */}
-            <div className="pt-3 border-t border-slate-200 px-1">
-              <div className="px-3 py-2 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-between text-xs text-slate-400">
-                <span>Message...</span>
-                <div className="flex items-center gap-2">
-                  <svg className="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
                 </div>
+              </div>
+
+              {/* Instagram DM Header */}
+              <div className="flex items-center justify-between px-3 py-2 border-b border-slate-100 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <ChevronLeft className="h-5 w-5 text-slate-800 shrink-0" />
+                  <div className="h-7 w-7 rounded-full bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600 p-[1.5px] shrink-0">
+                    <div className="flex h-full w-full items-center justify-center rounded-full bg-white text-[10px] font-bold text-slate-800">
+                      {account?.username ? account.username.charAt(0).toUpperCase() : "I"}
+                    </div>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-bold leading-none text-slate-900">
+                      {account?.username || "your_brand"}
+                    </p>
+                    <p className="mt-0.5 text-[10px] leading-tight text-slate-400">
+                      Active now
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5 text-slate-700 shrink-0">
+                  {simulatedChat.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setSimulatedChat([])}
+                      title="Reset preview chat"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                    </button>
+                  )}
+                  <Phone className="h-4 w-4" />
+                  <Video className="h-4.5 w-4.5" />
+                </div>
+              </div>
+
+              {/* Scrollable DM Area */}
+              <div className="no-scrollbar flex flex-1 flex-col justify-between overflow-y-auto px-3 py-4">
+                {/* Centered Instagram Profile Intro */}
+                <div className="text-center space-y-1.5 pt-2 pb-4">
+                  <div className="mx-auto h-16 w-16 rounded-full bg-gradient-to-tr from-amber-400 via-rose-500 to-purple-600 p-[2px]">
+                    <div className="flex h-full w-full items-center justify-center rounded-full bg-white text-xl font-bold text-slate-800">
+                      {account?.username ? account.username.charAt(0).toUpperCase() : "I"}
+                    </div>
+                  </div>
+                  <div>
+                    <h4 className="text-[13px] font-bold text-slate-900">
+                      {account?.username || "Your Instagram Brand"}
+                    </h4>
+                    <p className="text-[10.5px] text-slate-500">
+                      @{account?.username || "your_brand"} · Instagram
+                    </p>
+                    <p className="text-[10px] text-slate-400 mt-0.5">
+                      Typically replies within minutes
+                    </p>
+                  </div>
+                  <div className="pt-1">
+                    <span className="inline-block rounded-lg bg-slate-100 px-3 py-1 text-[10.5px] font-semibold text-slate-800">
+                      View Profile
+                    </span>
+                  </div>
+                </div>
+
+                {/* Simulated Conversation Messages */}
+                <div className="space-y-2 my-auto py-2">
+                  <AnimatePresence initial={false}>
+                    {simulatedChat.map((msg, i) => (
+                      <motion.div
+                        key={`${i}-${msg.sender}-${msg.text}`}
+                        initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.95 }}
+                        transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                        className={`flex ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
+                      >
+                        <div
+                          className={`max-w-[82%] px-3 py-2 text-[11.5px] leading-snug ${msg.sender === "user"
+                              ? "rounded-2xl rounded-br-sm bg-blue-600 text-white"
+                              : "rounded-2xl rounded-bl-sm bg-slate-100 text-slate-800"
+                            }`}
+                        >
+                          {msg.text}
+                        </div>
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
+                </div>
+
+                {/* Authentic Instagram Icebreaker Quick-Tap Pills */}
+                <div className="pt-3 space-y-1.5">
+                  {icebreakers.length === 0 ? (
+                    <p className="py-4 text-center text-[11px] italic text-slate-400">
+                      Add icebreaker buttons on the left to preview them here.
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-center text-[9.5px] font-semibold text-slate-400 pb-0.5">
+                        Tap a button to preview
+                      </p>
+                      <div className="flex flex-col items-end gap-1.5">
+                        {icebreakers.map((ib, i) => (
+                          <motion.button
+                            key={i}
+                            type="button"
+                            whileTap={{ scale: 0.97 }}
+                            onClick={() => handleSimulateClick(ib)}
+                            className="group max-w-[92%] inline-flex items-center justify-between gap-2 rounded-2xl bg-white px-3.5 py-2 text-left text-[11.5px] font-semibold text-slate-800 shadow-[0_0_0_1px_rgba(0,0,0,0.1),0_1px_2px_rgba(0,0,0,0.04)] hover:bg-blue-50/70 hover:text-blue-700 hover:shadow-[0_0_0_1px_rgba(37,99,235,0.3)] transition-colors cursor-pointer"
+                          >
+                            <span className="truncate">
+                              {ib.question || `Icebreaker Question #${i + 1}`}
+                            </span>
+                            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-slate-400 group-hover:text-blue-600 transition-transform duration-150 group-hover:translate-x-0.5" />
+                          </motion.button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Instagram DM Composer Bar */}
+              <div className="px-3 pb-2 pt-1.5 shrink-0">
+                <div className="flex items-center justify-between gap-2 rounded-full bg-slate-100/90 px-2 py-1.5 shadow-[inset_0_0_0_1px_rgba(0,0,0,0.05)]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-600 text-white">
+                      <Camera className="h-3.5 w-3.5" />
+                    </span>
+                    <span className="text-[11.5px] text-slate-400 truncate">Message...</span>
+                  </div>
+                  <div className="flex items-center gap-2 pr-1 text-slate-700 shrink-0">
+                    <Mic className="h-4 w-4" />
+                    <ImageIcon className="h-4 w-4" />
+                    <Smile className="h-4 w-4" />
+                  </div>
+                </div>
+              </div>
+
+              {/* iPhone Home Indicator */}
+              <div className="flex justify-center pb-2 pt-1 shrink-0">
+                <div className="h-1 w-28 rounded-full bg-slate-900/25" />
               </div>
             </div>
           </div>
