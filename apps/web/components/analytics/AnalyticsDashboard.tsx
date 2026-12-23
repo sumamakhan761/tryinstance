@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
+import { motion, MotionConfig } from "framer-motion";
 import type {
   TimeRange,
   OverviewMetrics,
@@ -291,8 +292,9 @@ export default function AnalyticsDashboard({
           Could not retrieve metrics for the selected time range. Please check your connection or try again.
         </p>
         <button
+          type="button"
           onClick={() => loadAnalyticsProgressively()}
-          className="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm transition-all"
+          className="t-btn-primary mt-4 px-4 py-2 text-xs font-bold cursor-pointer"
         >
           Retry Fetch
         </button>
@@ -301,12 +303,13 @@ export default function AnalyticsDashboard({
   }
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="space-y-6 px-3 sm:px-6 lg:px-8 py-5 sm:py-7 max-w-[1600px] mx-auto">
       {/* Top Header: Title, Wharf Segmented Range, Sync Action */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs">
+            <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-[0_1px_2px_rgba(37,99,235,0.3)]">
               <Activity className="w-4 h-4" />
             </div>
             <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -319,8 +322,8 @@ export default function AnalyticsDashboard({
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
-          {/* Segmented Range Control */}
-          <div className="seg-track">
+          {/* Segmented Range Control with sliding pill */}
+          <div className="seg-track relative" role="tablist" aria-label="Analytics time range">
             {(
               [
                 { id: "day", label: "24h" },
@@ -335,13 +338,23 @@ export default function AnalyticsDashboard({
                 <button
                   key={item.id}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => handleTimeRangeChange(item.id)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-full transition-all duration-200 cursor-pointer ${active
-                    ? "seg-pill-active"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-white/40"
-                    }`}
+                  className={`relative px-3 py-1.5 text-xs font-semibold rounded-full transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50 ${
+                    active
+                      ? "text-blue-700"
+                      : "text-slate-600 hover:text-blue-700/80"
+                  }`}
                 >
-                  {item.label}
+                  {active && (
+                    <motion.span
+                      layoutId="analytics-range-pill"
+                      transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                      className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(29,78,216,0.12)] ring-1 ring-blue-700/15"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
                 </button>
               );
             })}
@@ -352,12 +365,15 @@ export default function AnalyticsDashboard({
             type="button"
             onClick={() => loadAnalyticsProgressively()}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-50"
+            className="t-btn-outline group inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-blue-700 cursor-pointer disabled:opacity-60 outline-none focus-visible:ring-3 focus-visible:ring-blue-400/50"
             title="Refresh analytics data"
           >
             <RefreshCw
-              className={`w-3.5 h-3.5 text-blue-600 ${loading ? "animate-spin" : ""
-                }`}
+              className={`w-3.5 h-3.5 text-blue-600 ${
+                loading
+                  ? "animate-spin"
+                  : "transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-180"
+              }`}
             />
             <span className="hidden sm:inline">Sync</span>
           </button>
@@ -367,10 +383,10 @@ export default function AnalyticsDashboard({
             type="button"
             onClick={() => setIsExportModalOpen(true)}
             disabled={loading || !overview}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold shadow-2xs transition-all cursor-pointer disabled:opacity-50"
+            className="t-btn-outline group inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-blue-700 cursor-pointer disabled:opacity-60 outline-none focus-visible:ring-3 focus-visible:ring-blue-400/50"
             title="Export analytics report to Excel / CSV"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600 transition-transform duration-200 group-hover:-translate-y-0.5" />
             <span className="hidden sm:inline">Export</span>
           </button>
         </div>
@@ -480,11 +496,11 @@ export default function AnalyticsDashboard({
           )}
 
           {/* Automation Performance Card */}
-          <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-5 sm:p-6 shadow-sm transition-all duration-200 hover:shadow-md h-full flex flex-col justify-between">
+          <div className="t-card relative overflow-hidden p-5 sm:p-6 transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_8px_24px_-12px_rgba(0,0,0,0.12)] h-full flex flex-col justify-between">
             <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
               <div>
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+                  <div className="w-7 h-7 rounded-lg bg-blue-50 shadow-[0_0_0_1px_rgba(37,99,235,0.14)] flex items-center justify-center text-blue-600">
                     <Zap className="w-4 h-4" />
                   </div>
                   <h3 className="text-base font-bold text-slate-900 tracking-tight">
@@ -500,24 +516,24 @@ export default function AnalyticsDashboard({
             <div className="space-y-4 pt-4">
               {/* Three Stat Cards */}
               <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
-                <div className="p-3 bg-blue-50/60 border border-blue-100 rounded-xl text-center">
-                  <p className="text-xl sm:text-2xl font-extrabold text-blue-700 font-mono">
+                <div className="p-3 bg-blue-50/55 shadow-[0_0_0_1px_rgba(37,99,235,0.12)] rounded-xl text-center">
+                  <p className="text-xl sm:text-2xl font-extrabold text-blue-700 font-mono tnum">
                     {automation?.totalExecutions ?? 0}
                   </p>
                   <p className="text-[10px] sm:text-xs text-blue-900/60 font-bold uppercase tracking-wider mt-1">
                     Total
                   </p>
                 </div>
-                <div className="p-3 bg-emerald-50/60 border border-emerald-100 rounded-xl text-center">
-                  <p className="text-xl sm:text-2xl font-extrabold text-emerald-700 font-mono">
+                <div className="p-3 bg-emerald-50/55 shadow-[0_0_0_1px_rgba(5,150,105,0.14)] rounded-xl text-center">
+                  <p className="text-xl sm:text-2xl font-extrabold text-emerald-700 font-mono tnum">
                     {automation?.completedExecutions ?? 0}
                   </p>
                   <p className="text-[10px] sm:text-xs text-emerald-900/60 font-bold uppercase tracking-wider mt-1">
                     Success
                   </p>
                 </div>
-                <div className="p-3 bg-rose-50/60 border border-rose-100 rounded-xl text-center">
-                  <p className="text-xl sm:text-2xl font-extrabold text-rose-700 font-mono">
+                <div className="p-3 bg-rose-50/55 shadow-[0_0_0_1px_rgba(225,29,72,0.14)] rounded-xl text-center">
+                  <p className="text-xl sm:text-2xl font-extrabold text-rose-700 font-mono tnum">
                     {automation?.failedExecutions ?? 0}
                   </p>
                   <p className="text-[10px] sm:text-xs text-rose-900/60 font-bold uppercase tracking-wider mt-1">
@@ -526,8 +542,27 @@ export default function AnalyticsDashboard({
                 </div>
               </div>
 
+              {/* Execution Health Ratio Bar */}
+              {(() => {
+                const total = automation?.totalExecutions ?? 0;
+                const okPct = total > 0 ? Math.min(100, ((automation?.completedExecutions ?? 0) / total) * 100) : 0;
+                const failPct = total > 0 ? Math.min(100 - okPct, ((automation?.failedExecutions ?? 0) / total) * 100) : 0;
+                return (
+                  <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden flex">
+                    <div
+                      className="h-full bg-emerald-500 transition-all duration-700 ease-out"
+                      style={{ width: `${okPct}%` }}
+                    />
+                    <div
+                      className="h-full bg-rose-500 transition-all duration-700 ease-out"
+                      style={{ width: `${failPct}%` }}
+                    />
+                  </div>
+                );
+              })()}
+
               {/* Top Performing Automations */}
-              <div className="space-y-2 pt-2">
+              <div className="space-y-2 pt-1">
                 <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                   Top Performing Automations
                 </h4>
@@ -535,16 +570,16 @@ export default function AnalyticsDashboard({
                   (autoItem, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-2.5 bg-slate-50/60 border border-slate-100 rounded-xl text-xs"
+                      className="flex items-center justify-between p-2.5 bg-slate-50/60 hover:bg-slate-50 shadow-[0_0_0_1px_rgba(0,0,0,0.05)] rounded-xl text-xs transition-colors"
                     >
                       <span className="font-semibold text-slate-800 truncate pr-2">
                         {autoItem.name}
                       </span>
                       <div className="flex items-center gap-2.5 shrink-0">
-                        <span className="text-slate-400 font-mono text-[11px]">
+                        <span className="text-slate-400 font-mono text-[11px] tnum">
                           {autoItem.executions} runs
                         </span>
-                        <span className="font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200 font-mono text-[11px]">
+                        <span className="font-extrabold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full shadow-[0_0_0_1px_rgba(5,150,105,0.2)] font-mono text-[11px] tnum">
                           {autoItem.successRate.toFixed(1)}%
                         </span>
                       </div>
@@ -556,7 +591,7 @@ export default function AnalyticsDashboard({
 
             <div className="pt-3 mt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
               <span>Automatic retries enabled</span>
-              <span className="font-semibold text-blue-700 font-mono">
+              <span className="font-semibold text-blue-700 font-mono tnum">
                 {automation?.totalExecutions ? `${(((automation.completedExecutions || 0) / automation.totalExecutions) * 100).toFixed(1)}% success` : "Idle"}
               </span>
             </div>
@@ -584,7 +619,7 @@ export default function AnalyticsDashboard({
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             {/* Dynamic Pipeline Stages Card */}
-            <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-5 sm:p-6 shadow-sm transition-all duration-200 hover:shadow-md">
+            <div className="t-card relative overflow-hidden p-5 sm:p-6 transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_8px_24px_-12px_rgba(0,0,0,0.12)]">
               <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
@@ -657,7 +692,7 @@ export default function AnalyticsDashboard({
             </div>
 
             {/* Dynamic Company Tag Intelligence Card */}
-            <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-5 sm:p-6 shadow-sm transition-all duration-200 hover:shadow-md">
+            <div className="t-card relative overflow-hidden p-5 sm:p-6 transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_8px_24px_-12px_rgba(0,0,0,0.12)]">
               <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
@@ -723,12 +758,12 @@ export default function AnalyticsDashboard({
               </div>
             </div>
 
-            {/* Funnel Drop-off Analysis */}
-            <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-5 sm:p-6 shadow-sm transition-all duration-200 hover:shadow-md">
+            {/* Funnel Drop-off Analysis (clean hairline-ring rows, no heavy left border) */}
+            <div className="t-card relative overflow-hidden p-5 sm:p-6 transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_8px_24px_-12px_rgba(0,0,0,0.12)]">
               <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+                    <div className="w-7 h-7 rounded-lg bg-blue-50 shadow-[0_0_0_1px_rgba(37,99,235,0.14)] flex items-center justify-center text-blue-600">
                       <Layers className="w-4 h-4" />
                     </div>
                     <h3 className="text-base font-bold text-slate-900 tracking-tight">
@@ -741,75 +776,83 @@ export default function AnalyticsDashboard({
                 </div>
               </div>
 
-              <div className="space-y-3 pt-4">
+              <div className="space-y-2.5 pt-4">
                 {(funnel?.dropOffPoints ?? []).map((dropOff, index) => {
                   const rate = dropOff.dropOffRate;
                   const isSevere = rate >= 50;
                   const isModerate = rate >= 20 && rate < 50;
                   const isGrowth = rate < 0;
+                  const barPct = Math.min(100, Math.max(4, Math.abs(rate)));
 
-                  const severityStyles = isSevere
+                  const tone = isSevere
                     ? {
-                      card: "bg-red-50/50 border-red-200/80",
-                      accent: "border-l-red-500",
-                      badge: "bg-red-100/80 text-red-700 border-red-200",
-                      label: "text-red-700",
-                    }
+                        dot: "bg-rose-500",
+                        bar: "bg-rose-500",
+                        badge: "bg-rose-50 text-rose-700 shadow-[0_0_0_1px_rgba(225,29,72,0.2)]",
+                        rowHover: "hover:bg-rose-50/30",
+                      }
                     : isModerate
                       ? {
-                        card: "bg-amber-50/50 border-amber-200/80",
-                        accent: "border-l-amber-500",
-                        badge: "bg-amber-100/80 text-amber-700 border-amber-200",
-                        label: "text-amber-700",
-                      }
+                          dot: "bg-amber-500",
+                          bar: "bg-amber-500",
+                          badge: "bg-amber-50 text-amber-700 shadow-[0_0_0_1px_rgba(217,119,6,0.22)]",
+                          rowHover: "hover:bg-amber-50/30",
+                        }
                       : isGrowth
                         ? {
-                          card: "bg-emerald-50/50 border-emerald-200/80",
-                          accent: "border-l-emerald-500",
-                          badge: "bg-emerald-100/80 text-emerald-700 border-emerald-200",
-                          label: "text-emerald-700",
-                        }
+                            dot: "bg-emerald-500",
+                            bar: "bg-emerald-500",
+                            badge: "bg-emerald-50 text-emerald-700 shadow-[0_0_0_1px_rgba(5,150,105,0.22)]",
+                            rowHover: "hover:bg-emerald-50/30",
+                          }
                         : {
-                          card: "bg-slate-50/60 border-slate-200",
-                          accent: "border-l-blue-500",
-                          badge: "bg-blue-100/80 text-blue-700 border-blue-200",
-                          label: "text-slate-700",
-                        };
+                            dot: "bg-blue-500",
+                            bar: "bg-blue-500",
+                            badge: "bg-blue-50 text-blue-700 shadow-[0_0_0_1px_rgba(37,99,235,0.2)]",
+                            rowHover: "hover:bg-slate-50/80",
+                          };
 
                   return (
                     <div
                       key={index}
-                      className={`relative overflow-hidden rounded-xl border ${severityStyles.card} ${severityStyles.accent} border-l-4 transition-all`}
+                      className={`rounded-xl bg-slate-50/45 p-3.5 shadow-[0_0_0_1px_rgba(0,0,0,0.06)] transition-colors duration-150 ${tone.rowHover}`}
                     >
-                      <div className="flex items-center justify-between gap-4 p-3.5">
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                            <span className="px-2 py-0.5 text-xs font-semibold rounded-md border bg-white text-slate-800 border-slate-200 shadow-2xs">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className={`h-2 w-2 rounded-full shrink-0 ${tone.dot}`} />
+                            <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-[0_0_0_1px_rgba(0,0,0,0.07)]">
                               {dropOff.fromStage}
                             </span>
-                            <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                            <span className="px-2 py-0.5 text-xs font-semibold rounded-md border bg-white text-blue-700 border-blue-200 shadow-2xs">
+                            <ArrowRight className="w-3 h-3 text-slate-400 shrink-0" />
+                            <span className="px-2 py-0.5 text-xs font-semibold rounded-md bg-blue-50/70 text-blue-700 shadow-[0_0_0_1px_rgba(37,99,235,0.16)]">
                               {dropOff.toStage}
                             </span>
                           </div>
-                          <p className={`text-xs font-semibold ${severityStyles.label}`}>
-                            {dropOff.count > 0
-                              ? `${dropOff.count.toLocaleString()} prospects dropped`
-                              : dropOff.count < 0
-                                ? `${Math.abs(dropOff.count).toLocaleString()} prospects accelerated`
-                                : "Stable transition"}
-                          </p>
+                          <div className="flex items-center gap-2.5">
+                            <div className="h-1.5 w-24 sm:w-32 rounded-full bg-slate-200/70 overflow-hidden shrink-0">
+                              <div
+                                className={`h-full rounded-full transition-all duration-700 ease-out ${tone.bar}`}
+                                style={{ width: `${barPct}%` }}
+                              />
+                            </div>
+                            <p className="text-[11px] font-medium text-slate-500 tnum truncate">
+                              {dropOff.count > 0
+                                ? `${dropOff.count.toLocaleString()} prospects dropped`
+                                : dropOff.count < 0
+                                  ? `${Math.abs(dropOff.count).toLocaleString()} prospects gained`
+                                  : "Stable transition"}
+                            </p>
+                          </div>
                         </div>
 
-                        <div className="shrink-0">
-                          <span
-                            className={`inline-flex px-2.5 py-1 text-xs font-extrabold rounded-lg border font-mono ${severityStyles.badge}`}
-                          >
-                            {isGrowth
-                              ? `+${Math.abs(rate)}% gain`
-                              : `${rate}% drop`}
-                          </span>
-                        </div>
+                        <span
+                          className={`inline-flex shrink-0 px-2.5 py-1 text-[11px] font-bold rounded-full font-mono tnum ${tone.badge}`}
+                        >
+                          {isGrowth
+                            ? `+${Math.abs(rate)}%`
+                            : `-${rate}%`}
+                        </span>
                       </div>
                     </div>
                   );
@@ -818,7 +861,7 @@ export default function AnalyticsDashboard({
             </div>
 
             {/* AI SLA & Performance KPIs */}
-            <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-5 sm:p-6 shadow-sm transition-all duration-200 hover:shadow-md">
+            <div className="t-card relative overflow-hidden p-5 sm:p-6 transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_8px_24px_-12px_rgba(0,0,0,0.12)]">
               <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                   <div className="flex items-center gap-2">
@@ -909,7 +952,7 @@ export default function AnalyticsDashboard({
 
           {/* Per-Rep Sales Chat Performance (Role-Scoped: Full team for OWNER/ADMIN, personal scorecard for MAINTAINER) */}
           {salesChat?.repPerformance && salesChat.repPerformance.length > 0 && (
-            <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-5 sm:p-6 shadow-sm">
+            <div className="t-card relative overflow-hidden p-5 sm:p-6">
               <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-bold text-slate-900 tracking-tight">
@@ -998,5 +1041,6 @@ export default function AnalyticsDashboard({
         originAttribution={originAttribution}
       />
     </div>
+    </MotionConfig>
   );
 }
