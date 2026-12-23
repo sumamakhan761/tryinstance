@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Cpu,
-  Layers,
   BarChart3,
   ShieldCheck,
   RefreshCw,
@@ -53,72 +53,103 @@ export default function AiConnectorsSettings() {
 
   return (
     <div className="space-y-6">
-      {/* Sub-navigation pill track */}
+      {/* Sub-navigation pill track with shared-element sliding pill */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4">
-        <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200/60">
-          <button
-            type="button"
-            onClick={() => setActiveSubTab("providers")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeSubTab === "providers"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <Cpu className="w-4 h-4 text-violet-600" />
-            AI Providers ({connectors.filter((c) => c.isActive).length})
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSubTab("fallback")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeSubTab === "fallback"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            Failover & Handoff
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveSubTab("telemetry")}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              activeSubTab === "telemetry"
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
-          >
-            <BarChart3 className="w-4 h-4 text-blue-600" />
-            Cost & Telemetry
-          </button>
+        <div
+          role="tablist"
+          aria-label="AI Connectors sections"
+          className="seg-track relative p-1 inline-flex flex-nowrap overflow-x-auto max-w-full no-scrollbar"
+        >
+          {[
+            {
+              id: "providers" as const,
+              label: `AI Providers (${connectors.filter((c) => c.isActive).length})`,
+              icon: Cpu,
+              iconColor: "text-violet-600",
+            },
+            {
+              id: "fallback" as const,
+              label: "Failover & Handoff",
+              icon: ShieldCheck,
+              iconColor: "text-emerald-600",
+            },
+            {
+              id: "telemetry" as const,
+              label: "Cost & Telemetry",
+              icon: BarChart3,
+              iconColor: "text-blue-600",
+            },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeSubTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveSubTab(tab.id)}
+                className={`relative flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50 ${
+                  isActive
+                    ? "text-slate-900"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="ai-connectors-subtab-pill"
+                    transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                    className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(29,78,216,0.12)] ring-1 ring-blue-700/15"
+                  />
+                )}
+                <Icon className={`relative z-10 w-4 h-4 ${isActive ? tab.iconColor : "text-slate-400"}`} />
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        <button
-          type="button"
-          onClick={loadConnectors}
-          disabled={isLoading}
-          className="text-xs text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer transition-colors"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
-          Refresh Connectors
-        </button>
+        {activeSubTab === "providers" && (
+          <button
+            type="button"
+            onClick={loadConnectors}
+            disabled={isLoading}
+            className="t-btn-outline group inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-blue-700 disabled:opacity-60 cursor-pointer shrink-0"
+          >
+            <RefreshCw
+              className={`w-3.5 h-3.5 text-slate-500 group-hover:text-blue-600 ${
+                isLoading
+                  ? "animate-spin"
+                  : "transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-180"
+              }`}
+            />
+            <span>Refresh Connectors</span>
+          </button>
+        )}
       </div>
 
       {/* Subtab content */}
-      {activeSubTab === "providers" && (
-        <ProviderGallery connectors={connectors} onOpenDrawer={handleOpenDrawer} />
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={activeSubTab}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -2 }}
+          transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+        >
+          {activeSubTab === "providers" && (
+            <ProviderGallery connectors={connectors} onOpenDrawer={handleOpenDrawer} />
+          )}
 
-      {activeSubTab === "fallback" && (
-        <FallbackStrategyTab connectors={connectors} />
-      )}
+          {activeSubTab === "fallback" && (
+            <FallbackStrategyTab connectors={connectors} />
+          )}
 
-      {activeSubTab === "telemetry" && (
-        <TelemetryTab />
-      )}
+          {activeSubTab === "telemetry" && (
+            <TelemetryTab />
+          )}
+        </motion.div>
+      </AnimatePresence>
 
       {/* Configuration slide-over drawer */}
       <ProviderDrawer
