@@ -35,7 +35,7 @@ export class AiConnectorsService {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly redisService?: RedisService,
-  ) {}
+  ) { }
 
   async listConnectors(companyId: string): Promise<AiConnectorDto[]> {
     const connectors = await this.prisma.companyAiConnector.findMany({
@@ -91,13 +91,13 @@ export class AiConnectorsService {
       const existing = dto.id
         ? await this.prisma.companyAiConnector.findFirst({ where: { id: dto.id, companyId } })
         : await this.prisma.companyAiConnector.findUnique({
-            where: {
-              companyId_providerKey: {
-                companyId,
-                providerKey: targetProviderKey,
-              },
+          where: {
+            companyId_providerKey: {
+              companyId,
+              providerKey: targetProviderKey,
             },
-          });
+          },
+        });
 
       if (!existing) {
         throw new BadRequestException('API key is required for new connector');
@@ -469,12 +469,12 @@ export class AiConnectorsService {
     conversationId?: string,
     optionsOrHandoff?:
       | {
-          overrideRouting?: boolean;
-          overrideProviderKey?: AiProviderKey;
-          overrideModelId?: string;
-          fallbackProviderKey?: AiProviderKey;
-          fallbackModelId?: string;
-        }
+        overrideRouting?: boolean;
+        overrideProviderKey?: AiProviderKey;
+        overrideModelId?: string;
+        fallbackProviderKey?: AiProviderKey;
+        fallbackModelId?: string;
+      }
       | ((lastError: any) => Promise<void> | void),
     onFullChainFailureCallback?: (lastError: any) => Promise<void> | void
   ): Promise<AiCompletionResponse> {

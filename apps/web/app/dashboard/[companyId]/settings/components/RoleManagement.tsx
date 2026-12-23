@@ -3,10 +3,12 @@
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useTranslations } from "next-intl";
+import { motion, AnimatePresence } from "framer-motion";
 import { canInviteUsers } from "@/lib/utils/roles";
 import { logger } from "@/lib/logger";
 import { toast } from "@/lib/toast";
-import { Check, Minus, X, CheckCircle2, Info, Trash2 } from "lucide-react";
+import { Check, Copy, Loader2, Minus, Plus, X, CheckCircle2, Info, Trash2 } from "lucide-react";
+import { TactileSelect } from "@/components/ui/TactileSelect";
 
 interface TeamMember {
   id: string;
@@ -30,6 +32,7 @@ export default function RoleManagement({ userRole }: RoleManagementProps = {}) {
     role: "VIEWER" as "ADMIN" | "MAINTAINER" | "VIEWER",
   });
   const [inviteLink, setInviteLink] = useState<string | null>(null);
+  const [justCopied, setJustCopied] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [restrictMaintainer, setRestrictMaintainer] = useState(false);
   const [savingStrictMode, setSavingStrictMode] = useState(false);
@@ -154,9 +157,23 @@ export default function RoleManagement({ userRole }: RoleManagementProps = {}) {
   const copyInviteLink = () => {
     if (inviteLink) {
       navigator.clipboard.writeText(inviteLink);
+      setJustCopied(true);
+      setTimeout(() => setJustCopied(false), 1800);
       toast.success(t("modal.copy"), t("modal.copied"));
     }
   };
+
+  useEffect(() => {
+    if (!showInviteModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setShowInviteModal(false);
+        setInviteLink(null);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [showInviteModal]);
 
   const effectiveRole = (userRole as any) || (session?.user as any)?.role;
   const canInvite = canInviteUsers(effectiveRole);
@@ -172,13 +189,12 @@ export default function RoleManagement({ userRole }: RoleManagementProps = {}) {
         </div>
         {canInvite && (
           <button
+            type="button"
             onClick={() => setShowInviteModal(true)}
-            className="rounded-xl bg-blue-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white shadow-sm shadow-blue-500/20 hover:bg-blue-700 transition-all active:scale-95 flex items-center gap-2 cursor-pointer self-start sm:self-auto"
+            className="t-btn-primary inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer self-start sm:self-auto outline-none focus-visible:ring-3 focus-visible:ring-blue-400/50"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-            </svg>
-            {t("inviteMember")}
+            <Plus className="w-4 h-4" />
+            <span>{t("inviteMember")}</span>
           </button>
         )}
       </div>
@@ -211,67 +227,68 @@ export default function RoleManagement({ userRole }: RoleManagementProps = {}) {
                   teamMembers.map((member) => {
                     const canEditMember = canInvite && member.role !== "OWNER" && member.id !== currentUserId;
                     return (
-                    <tr key={member.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-2xs">
-                            {member.name?.charAt(0).toUpperCase() || member.email.charAt(0).toUpperCase()}
+                      <tr key={member.id} className="hover:bg-slate-50/80 transition-colors">
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-2xs">
+                              {member.name?.charAt(0).toUpperCase() || member.email.charAt(0).toUpperCase()}
+                            </div>
+                            <span className="text-xs sm:text-sm font-semibold text-slate-900">
+                              {member.name || t("workspaceUser")}
+                            </span>
                           </div>
-                          <span className="text-xs sm:text-sm font-semibold text-slate-900">
-                            {member.name || t("workspaceUser")}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-5 py-3.5 text-xs text-slate-600 font-mono">
-                        {member.email}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        {canEditMember ? (
-                          <select
-                            aria-label={`Role for ${member.email}`}
-                            disabled={updatingMemberId === member.id}
-                            value={member.role}
-                            onChange={(e) => handleRoleChange(member.id, e.target.value as any)}
-                            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/20 cursor-pointer disabled:opacity-50"
-                          >
-                            <option value="ADMIN">ADMIN</option>
-                            <option value="MAINTAINER">MAINTAINER</option>
-                            <option value="VIEWER">VIEWER</option>
-                          </select>
-                        ) : (
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider border ${member.role === 'ADMIN'
-                            ? "bg-purple-50 text-purple-700 border-purple-200/60"
-                            : member.role === 'MAINTAINER'
-                              ? "bg-blue-50 text-blue-700 border-blue-200/60"
-                              : member.role === 'OWNER'
-                                ? "bg-amber-50 text-amber-700 border-amber-200/60"
-                                : "bg-slate-100 text-slate-600 border-slate-200/60"
-                            }`}>
-                            {member.role}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5 text-right">
-                        <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> {t("active")}
-                        </span>
-                      </td>
-                      {canInvite && (
-                        <td className="px-5 py-3.5 text-right">
-                          {canEditMember && (
-                            <button
-                              type="button"
-                              disabled={updatingMemberId === member.id}
-                              onClick={() => handleRemoveMember(member.id)}
-                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-50"
-                              title={t("removeMember")}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                        </td>
+                        <td className="px-5 py-3.5 text-xs text-slate-600 font-mono">
+                          {member.email}
+                        </td>
+                        <td className="px-5 py-3.5">
+                          {canEditMember ? (
+                            <div className={updatingMemberId === member.id ? "opacity-50 pointer-events-none" : ""}>
+                              <TactileSelect
+                                className="w-36"
+                                value={member.role as "ADMIN" | "MAINTAINER" | "VIEWER"}
+                                options={[
+                                  { value: "ADMIN", label: "ADMIN" },
+                                  { value: "MAINTAINER", label: "MAINTAINER" },
+                                  { value: "VIEWER", label: "VIEWER" },
+                                ]}
+                                onChange={(val) => handleRoleChange(member.id, val)}
+                              />
+                            </div>
+                          ) : (
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-wider border ${member.role === 'ADMIN'
+                              ? "bg-purple-50 text-purple-700 border-purple-200/60"
+                              : member.role === 'MAINTAINER'
+                                ? "bg-blue-50 text-blue-700 border-blue-200/60"
+                                : member.role === 'OWNER'
+                                  ? "bg-amber-50 text-amber-700 border-amber-200/60"
+                                  : "bg-slate-100 text-slate-600 border-slate-200/60"
+                              }`}>
+                              {member.role}
+                            </span>
                           )}
                         </td>
-                      )}
-                    </tr>
+                        <td className="px-5 py-3.5 text-right">
+                          <span className="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> {t("active")}
+                          </span>
+                        </td>
+                        {canInvite && (
+                          <td className="px-5 py-3.5 text-right">
+                            {canEditMember && (
+                              <button
+                                type="button"
+                                disabled={updatingMemberId === member.id}
+                                onClick={() => handleRemoveMember(member.id)}
+                                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer disabled:opacity-50"
+                                title={t("removeMember")}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </td>
+                        )}
+                      </tr>
                     );
                   })
                 )}
@@ -282,7 +299,7 @@ export default function RoleManagement({ userRole }: RoleManagementProps = {}) {
       </div>
 
       {/* Maintainer Strict Mode Card (White BG + Info Icon Hover Tooltip) */}
-      <div className="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 flex items-center justify-between gap-4 shadow-2xs">
+      <div className="t-card p-4 sm:p-5 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xs sm:text-sm font-semibold text-slate-900">
             {t("strictModeLabel")}
@@ -291,11 +308,11 @@ export default function RoleManagement({ userRole }: RoleManagementProps = {}) {
             <button
               type="button"
               aria-label={t("strictModeTitle")}
-              className="text-slate-400 hover:text-blue-600 focus:outline-none p-0.5 rounded-full transition-colors"
+              className="text-slate-400 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50 p-1 rounded-full transition-colors cursor-pointer"
             >
               <Info className="w-4 h-4" />
             </button>
-            <div className="pointer-events-none opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-72 rounded-xl bg-white border border-slate-200 shadow-lg p-3 text-[11.5px] leading-relaxed text-slate-600 z-30">
+            <div className="pointer-events-none opacity-0 translate-y-1 scale-[0.98] group-hover:opacity-100 group-hover:translate-y-0 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:scale-100 transition-all duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] absolute left-1/2 -translate-x-1/2 bottom-full mb-2 w-72 rounded-xl bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_12px_28px_-8px_rgba(0,0,0,0.16),0_2px_6px_rgba(0,0,0,0.04)] p-3 text-[11.5px] leading-relaxed text-slate-600 z-30">
               <p className="font-semibold text-slate-900 mb-1">{t("strictModeTitle")}</p>
               <p>{t("strictModeTooltip")}</p>
             </div>
@@ -307,14 +324,14 @@ export default function RoleManagement({ userRole }: RoleManagementProps = {}) {
           aria-checked={restrictMaintainer}
           disabled={!canInvite || savingStrictMode}
           onClick={handleToggleStrictMode}
-          className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-            restrictMaintainer ? "bg-blue-600" : "bg-slate-200"
-          }`}
-        >
-          <span
-            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-              restrictMaintainer ? "translate-x-5" : "translate-x-0"
+          className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-blue-400/50 disabled:opacity-50 disabled:cursor-not-allowed ${restrictMaintainer ? "bg-blue-600" : "bg-slate-900/12"
             }`}
+        >
+          <motion.span
+            layout
+            transition={{ type: "spring", stiffness: 500, damping: 30 }}
+            className={`h-4 w-4 rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_1px_2px_rgba(0,0,0,0.12)] ${restrictMaintainer ? "ml-auto" : "mr-auto"
+              }`}
           />
         </button>
       </div>
@@ -377,118 +394,138 @@ export default function RoleManagement({ userRole }: RoleManagementProps = {}) {
       </div>
 
       {/* Invite Modal */}
-      {showInviteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 backdrop-blur-xs p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200/80">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-5">
-              <h3 className="text-lg font-bold text-slate-900 font-display">{t("modal.title")}</h3>
-              <button
-                type="button"
-                onClick={() => { setShowInviteModal(false); setInviteLink(null); }}
-                className="text-slate-400 hover:text-slate-700 p-1 rounded-lg"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {inviteLink ? (
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200/60 p-3 text-xs text-emerald-800">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <span>{t("modal.linkGenerated")}</span>
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={inviteLink}
-                    readOnly
-                    className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-mono text-slate-800"
-                  />
-                  <button
-                    onClick={copyInviteLink}
-                    className="rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-slate-800 cursor-pointer"
-                  >
-                    {t("modal.copy")}
-                  </button>
-                </div>
+      <AnimatePresence>
+        {showInviteModal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => { setShowInviteModal(false); setInviteLink(null); }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 backdrop-blur-xs p-4"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 6 }}
+              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl bg-white p-6 sm:p-7 shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_20px_50px_-16px_rgba(0,0,0,0.22),0_2px_6px_rgba(0,0,0,0.06)]"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-5">
+                <h3 className="text-lg font-bold text-slate-900 font-display">{t("modal.title")}</h3>
                 <button
+                  type="button"
+                  aria-label="Close modal"
                   onClick={() => { setShowInviteModal(false); setInviteLink(null); }}
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+                  className="text-slate-400 hover:text-slate-700 hover:bg-slate-100 p-1.5 rounded-lg transition-colors cursor-pointer"
                 >
-                  {t("modal.done")}
+                  <X className="w-4 h-4" />
                 </button>
               </div>
-            ) : (
-              <form onSubmit={handleInvite} className="space-y-4 text-left">
-                <div>
-                  <label htmlFor="name" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    {t("modal.memberName")}
-                  </label>
-                  <input
-                    id="name"
-                    type="text"
-                    value={inviteData.name}
-                    onChange={(e) => setInviteData({ ...inviteData, name: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 placeholder-slate-400"
-                    placeholder={t("modal.namePlaceholder")}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    {t("modal.emailAddress")} <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    id="email"
-                    type="email"
-                    required
-                    value={inviteData.email}
-                    onChange={(e) => setInviteData({ ...inviteData, email: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 placeholder-slate-400"
-                    placeholder={t("modal.emailPlaceholder")}
-                  />
-                </div>
-                <div>
-                  <label htmlFor="role" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                    {t("modal.rolePermission")} <span className="text-rose-500">*</span>
-                  </label>
-                  <select
-                    id="role"
-                    required
-                    value={inviteData.role}
-                    onChange={(e) =>
-                      setInviteData({
-                        ...inviteData,
-                        role: e.target.value as "ADMIN" | "MAINTAINER" | "VIEWER",
-                      })
-                    }
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 cursor-pointer"
-                  >
-                    <option value="VIEWER">{t("modal.viewerOption")}</option>
-                    <option value="MAINTAINER">{t("modal.maintainerOption")}</option>
-                    <option value="ADMIN">{t("modal.adminOption")}</option>
-                  </select>
-                </div>
-                <div className="flex gap-2.5 pt-3">
+
+              {inviteLink ? (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 rounded-xl bg-emerald-50 border border-emerald-200/60 p-3 text-xs font-medium text-emerald-800">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>{t("modal.linkGenerated")}</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={inviteLink}
+                      readOnly
+                      className="t-input flex-1 bg-slate-50 px-3.5 py-2 text-xs font-mono text-slate-800"
+                    />
+                    <button
+                      type="button"
+                      onClick={copyInviteLink}
+                      className="t-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold cursor-pointer shrink-0 outline-none focus-visible:ring-3 focus-visible:ring-blue-400/50"
+                    >
+                      {justCopied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                      <span>{t("modal.copy")}</span>
+                    </button>
+                  </div>
                   <button
                     type="button"
-                    onClick={() => setShowInviteModal(false)}
-                    className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                    onClick={() => { setShowInviteModal(false); setInviteLink(null); }}
+                    className="t-btn-outline w-full py-2 text-xs font-semibold text-slate-700 cursor-pointer"
                   >
-                    {t("modal.cancel")}
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="flex-1 rounded-xl bg-blue-600 py-2.5 text-xs font-semibold text-white shadow-sm shadow-blue-500/25 hover:bg-blue-700 disabled:opacity-50 transition-all cursor-pointer"
-                  >
-                    {isLoading ? t("modal.generatingLink") : t("modal.createInvite")}
+                    {t("modal.done")}
                   </button>
                 </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
+              ) : (
+                <form onSubmit={handleInvite} className="space-y-4 text-left">
+                  <div>
+                    <label htmlFor="name" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                      {t("modal.memberName")}
+                    </label>
+                    <input
+                      id="name"
+                      type="text"
+                      value={inviteData.name}
+                      onChange={(e) => setInviteData({ ...inviteData, name: e.target.value })}
+                      className="t-input w-full px-3.5 py-2.5 text-xs sm:text-sm placeholder-slate-400"
+                      placeholder={t("modal.namePlaceholder")}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="email" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                      {t("modal.emailAddress")} <span className="text-rose-500">*</span>
+                    </label>
+                    <input
+                      id="email"
+                      type="email"
+                      required
+                      value={inviteData.email}
+                      onChange={(e) => setInviteData({ ...inviteData, email: e.target.value })}
+                      className="t-input w-full px-3.5 py-2.5 text-xs sm:text-sm placeholder-slate-400"
+                      placeholder={t("modal.emailPlaceholder")}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="role" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                      {t("modal.rolePermission")} <span className="text-rose-500">*</span>
+                    </label>
+                    <TactileSelect
+                      className="w-full"
+                      value={inviteData.role}
+                      options={[
+                        { value: "VIEWER", label: t("modal.viewerOption") },
+                        { value: "MAINTAINER", label: t("modal.maintainerOption") },
+                        { value: "ADMIN", label: t("modal.adminOption") },
+                      ]}
+                      onChange={(val) =>
+                        setInviteData({
+                          ...inviteData,
+                          role: val,
+                        })
+                      }
+                    />
+                  </div>
+                  <div className="flex gap-2.5 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => setShowInviteModal(false)}
+                      className="t-btn-outline flex-1 py-2.5 text-xs font-semibold text-slate-700 cursor-pointer"
+                    >
+                      {t("modal.cancel")}
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isLoading}
+                      className="t-btn-primary flex-1 inline-flex items-center justify-center gap-2 py-2.5 text-xs font-semibold disabled:opacity-60 cursor-pointer outline-none focus-visible:ring-3 focus-visible:ring-blue-400/50"
+                    >
+                      {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                      <span>{isLoading ? t("modal.generatingLink") : t("modal.createInvite")}</span>
+                    </button>
+                  </div>
+                </form>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
