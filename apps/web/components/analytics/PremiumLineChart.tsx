@@ -30,7 +30,7 @@ export default function PremiumLineChart({ data, metric }: PremiumLineChartProps
   const isPositive = trend >= 0;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-5 sm:p-6 shadow-sm transition-all duration-200 hover:shadow-md h-full flex flex-col justify-between">
+    <div className="t-card relative overflow-hidden p-5 sm:p-6 transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_8px_24px_-12px_rgba(0,0,0,0.12)] h-full flex flex-col justify-between">
       {/* Head */}
       <div className="flex items-center justify-between pb-4 border-b border-slate-100">
         <div>
