@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { UserX, Crown } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { UserX, Crown, Plus, X } from "lucide-react";
 import {
   AiAgentExitIntentConfig,
   AiAgentVipEscalationConfig,
@@ -68,27 +69,35 @@ export function ExitVipEscalationTab({
                   <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700 block mb-1">
                     Exit Trigger Keywords
                   </label>
-                  <div className="flex flex-wrap gap-1.5 mb-2">
-                    {(exitIntent.keywords || []).map((kw) => (
-                      <span
-                        key={kw}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"
-                      >
-                        {kw}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setExitIntent({
-                              ...exitIntent,
-                              keywords: (exitIntent.keywords || []).filter((k) => k !== kw),
-                            });
-                          }}
-                          className="hover:text-rose-900 cursor-pointer ml-0.5"
+                  <div className="flex flex-wrap gap-1.5 mb-2.5">
+                    <AnimatePresence initial={false}>
+                      {(exitIntent.keywords || []).map((kw) => (
+                        <motion.span
+                          key={kw}
+                          layout
+                          initial={{ opacity: 0, scale: 0.9 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.85 }}
+                          transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                          className="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 shadow-[0_0_0_1px_rgba(244,63,94,0.22),0_1px_2px_rgba(244,63,94,0.06)]"
                         >
-                          ✕
-                        </button>
-                      </span>
-                    ))}
+                          <span>{kw}</span>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${kw}`}
+                            onClick={() => {
+                              setExitIntent({
+                                ...exitIntent,
+                                keywords: (exitIntent.keywords || []).filter((k) => k !== kw),
+                              });
+                            }}
+                            className="inline-flex h-4 w-4 items-center justify-center rounded-full text-rose-500 hover:bg-rose-200/70 hover:text-rose-900 transition-colors cursor-pointer"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </motion.span>
+                      ))}
+                    </AnimatePresence>
                   </div>
                   <div className="flex items-center gap-2">
                     <input
@@ -109,10 +118,11 @@ export function ExitVipEscalationTab({
                         }
                       }}
                       placeholder="Add keyword (e.g. optout, quit, dont message) and press Enter..."
-                      className="flex-1 text-xs border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50 focus:bg-white"
+                      className="t-input flex-1 text-xs px-3 py-2 placeholder-slate-400"
                     />
                     <button
                       type="button"
+                      disabled={!newKeywordInput.trim()}
                       onClick={() => {
                         if (newKeywordInput.trim()) {
                           const val = newKeywordInput.trim().toLowerCase();
@@ -125,9 +135,10 @@ export function ExitVipEscalationTab({
                           setNewKeywordInput("");
                         }
                       }}
-                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg"
+                      className="t-btn-outline inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-rose-700 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer shrink-0"
                     >
-                      Add
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Add</span>
                     </button>
                   </div>
                 </div>
@@ -239,27 +250,35 @@ export function ExitVipEscalationTab({
                   <label className="text-[11px] font-bold uppercase tracking-wider text-slate-700 block mb-1">
                     VIP Trigger Keywords
                   </label>
-                  <div className="flex flex-wrap gap-1.5 mb-2">
-                    {(vipEscalation.keywords || []).map((kw) => (
-                      <span
-                        key={kw}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200"
-                      >
-                        {kw}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setVipEscalation({
-                              ...vipEscalation,
-                              keywords: (vipEscalation.keywords || []).filter((k) => k !== kw),
-                            });
-                          }}
-                          className="hover:text-amber-950 cursor-pointer ml-0.5"
+                  <div className="flex flex-wrap gap-1.5 mb-2.5">
+                    <AnimatePresence initial={false}>
+                      {(vipEscalation.keywords || []).map((kw) => (
+                        <motion.span
+                          key={kw}
+                          layout
+                          initial={{ opacity: 0, scale: 0.9 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.85 }}
+                          transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                          className="inline-flex items-center gap-1 pl-2.5 pr-1.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 shadow-[0_0_0_1px_rgba(245,158,11,0.28),0_1px_2px_rgba(245,158,11,0.06)]"
                         >
-                          ✕
-                        </button>
-                      </span>
-                    ))}
+                          <span>{kw}</span>
+                          <button
+                            type="button"
+                            aria-label={`Remove ${kw}`}
+                            onClick={() => {
+                              setVipEscalation({
+                                ...vipEscalation,
+                                keywords: (vipEscalation.keywords || []).filter((k) => k !== kw),
+                              });
+                            }}
+                            className="inline-flex h-4 w-4 items-center justify-center rounded-full text-amber-600 hover:bg-amber-200/70 hover:text-amber-950 transition-colors cursor-pointer"
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </motion.span>
+                      ))}
+                    </AnimatePresence>
                   </div>
                   <div className="flex items-center gap-2">
                     <input
@@ -280,10 +299,11 @@ export function ExitVipEscalationTab({
                         }
                       }}
                       placeholder="Add keyword (e.g. enterprise, wire transfer, po) and press Enter..."
-                      className="flex-1 text-xs border border-slate-200 rounded-lg px-3 py-1.5 bg-slate-50 focus:bg-white"
+                      className="t-input flex-1 text-xs px-3 py-2 placeholder-slate-400"
                     />
                     <button
                       type="button"
+                      disabled={!newVipKeywordInput.trim()}
                       onClick={() => {
                         if (newVipKeywordInput.trim()) {
                           const val = newVipKeywordInput.trim().toLowerCase();
@@ -296,9 +316,10 @@ export function ExitVipEscalationTab({
                           setNewVipKeywordInput("");
                         }
                       }}
-                      className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg"
+                      className="t-btn-outline inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:text-amber-700 disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer shrink-0"
                     >
-                      Add
+                      <Plus className="h-3.5 w-3.5" />
+                      <span>Add</span>
                     </button>
                   </div>
                 </div>
