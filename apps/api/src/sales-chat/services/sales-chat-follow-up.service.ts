@@ -11,7 +11,7 @@ export class SalesChatFollowUpService {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly aiConnectorsService?: AiConnectorsService,
-  ) {}
+  ) { }
 
   async storeHumanFollowUp(companyId: string, conversationId: string, message: string) {
     const conversation = await this.prisma.conversation.findUnique({
