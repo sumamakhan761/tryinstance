@@ -239,20 +239,27 @@ body {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
+.t-input,
 .t-textarea {
   background: #ffffff;
   border: 0;
-  border-radius: 0.875rem;
+  border-radius: 0.625rem;
   color: #17191a;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.09), 0 1px 2px rgba(0, 0, 0, 0.03);
   transition: box-shadow 0.15s cubic-bezier(0.23, 1, 0.32, 1), background-color 0.15s ease;
+}
+
+.t-textarea {
+  border-radius: 0.875rem;
   resize: vertical;
 }
 
+.t-input:hover:not(:focus),
 .t-textarea:hover:not(:focus) {
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
+.t-input:focus,
 .t-textarea:focus {
   outline: none;
   box-shadow: 0 0 0 1px #2563eb, 0 0 0 4px rgba(59, 130, 246, 0.16), 0 1px 2px rgba(37, 99, 235, 0.08);
