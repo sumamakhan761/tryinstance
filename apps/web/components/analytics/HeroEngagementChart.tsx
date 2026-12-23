@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo, useState, useRef, useEffect } from "react";
+import React, { useMemo, useState } from "react";
 import { ResponsiveContainer, PieChart, Pie, Tooltip, Cell } from "recharts";
-import { ChevronDown, MessageSquare, Zap, Bot, UserCheck } from "lucide-react";
+import { MessageSquare, Zap, Bot, UserCheck } from "lucide-react";
 import { EngagementMetrics } from "@/lib/types/analytics";
+import { TactileSelect } from "@/components/ui/TactileSelect";
 
 const PERIOD_OPTIONS = [
   { key: "per-week", label: "Per Week" },
@@ -16,16 +17,6 @@ interface HeroEngagementChartProps {
 
 export default function HeroEngagementChart({ data }: HeroEngagementChartProps) {
   const [period, setPeriod] = useState<"per-week" | "per-month">("per-month");
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
 
   const chartData = useMemo(() => {
     const aiRate = data?.aiResponseRate || 0;
@@ -39,11 +30,9 @@ export default function HeroEngagementChart({ data }: HeroEngagementChartProps) 
   }, [data]);
 
   const activeConversations = data?.activeConversations || 0;
-  const currentLabel =
-    PERIOD_OPTIONS.find((o) => o.key === period)?.label ?? "Per Month";
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-5 sm:p-6 shadow-sm transition-all duration-200 hover:shadow-md h-full flex flex-col justify-between">
+    <div className="t-card relative overflow-hidden p-5 sm:p-6 transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_8px_24px_-12px_rgba(0,0,0,0.12)] h-full flex flex-col justify-between">
       {/* Head */}
       <div className="flex items-center justify-between pb-4 border-b border-slate-100">
         <div>
@@ -59,46 +48,15 @@ export default function HeroEngagementChart({ data }: HeroEngagementChartProps) 
         </div>
 
         {/* Period Selector */}
-        <div className="relative" ref={ref}>
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-label="Time range"
-            aria-expanded={open}
-            className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 transition-all cursor-pointer"
-          >
-            <span>{currentLabel}</span>
-            <ChevronDown
-              className="w-3.5 h-3.5 text-slate-400 transition-transform duration-200"
-              style={{ transform: open ? "rotate(180deg)" : undefined }}
-            />
-          </button>
-          {open && (
-            <ul
-              role="listbox"
-              className="absolute right-0 top-full mt-1.5 w-36 py-1 bg-white border border-slate-200 rounded-xl shadow-lg z-50 text-xs font-medium"
-            >
-              {PERIOD_OPTIONS.map((opt) => (
-                <li
-                  key={opt.key}
-                  role="option"
-                  aria-selected={period === opt.key}
-                  onClick={() => {
-                    setPeriod(opt.key);
-                    setOpen(false);
-                  }}
-                  className={`px-3 py-2 cursor-pointer transition-colors ${
-                    period === opt.key
-                      ? "bg-blue-50 text-blue-700 font-bold"
-                      : "text-slate-700 hover:bg-slate-50"
-                  }`}
-                >
-                  {opt.label}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+        <TactileSelect
+          value={period}
+          align="right"
+          options={PERIOD_OPTIONS.map((opt) => ({
+            value: opt.key,
+            label: opt.label,
+          }))}
+          onChange={(val) => setPeriod(val)}
+        />
       </div>
 
       {/* Body: Donut + Legends */}

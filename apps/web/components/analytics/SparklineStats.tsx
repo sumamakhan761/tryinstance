@@ -130,10 +130,10 @@ function SparkCard({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-      transition={{ duration: 0.35, delay: index * 0.08, ease: "easeOut" }}
-      className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-4 sm:p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md group flex flex-col justify-between"
+      initial={{ opacity: 0, y: 12 }}
+      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+      transition={{ duration: 0.32, delay: index * 0.06, ease: [0.23, 1, 0.32, 1] }}
+      className="t-card relative overflow-hidden p-4 sm:p-5 transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(37,99,235,0.22),0_10px_28px_-12px_rgba(37,99,235,0.16)] group flex flex-col justify-between"
     >
       <div>
         {/* Top Header: Icon badge, Label, Arrow Link */}
@@ -160,7 +160,7 @@ function SparkCard({
               $
             </span>
           )}
-          <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-mono">
+          <span className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-mono tnum">
             {numericVal.toLocaleString()}
           </span>
           {metric.unit && metric.unit !== "$" && (

@@ -115,7 +115,7 @@ export default function OriginAttributionBarChart({
   }, [items]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 p-5 sm:p-6 shadow-sm transition-all duration-200 hover:shadow-md flex flex-col justify-between h-full">
+    <div className="t-card relative overflow-hidden p-5 sm:p-6 transition-shadow duration-200 hover:shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_8px_24px_-12px_rgba(0,0,0,0.12)] flex flex-col justify-between h-full">
       {/* Head */}
       <div>
         <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
