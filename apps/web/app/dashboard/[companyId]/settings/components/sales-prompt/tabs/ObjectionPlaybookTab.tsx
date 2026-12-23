@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { HelpCircle, Plus, Search, Trash2 } from "lucide-react";
 import {
   AiAgentObjectionPlaybookConfig,
@@ -58,40 +59,52 @@ export function ObjectionPlaybookTab({
                 {/* Search & Category Filter Toolbar */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="relative w-full sm:w-72">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       type="text"
                       value={objectionSearchQuery}
                       onChange={(e) => setObjectionSearchQuery(e.target.value)}
                       placeholder="Search objections..."
-                      className="text-xs pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white w-full"
+                      className="t-input text-xs pl-8 pr-3 py-2 w-full placeholder-slate-400"
                     />
                   </div>
-                  <div className="flex items-center gap-1.5 flex-wrap">
+                  <div className="seg-track relative p-1 inline-flex items-center gap-0.5 flex-wrap">
                     {[
                       { id: "all", label: "All" },
                       { id: "pricing", label: "Pricing" },
                       { id: "timing", label: "Timing" },
                       { id: "trust", label: "Trust & Proof" },
                       { id: "authority", label: "Authority" },
-                    ].map((cat) => (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => setActiveObjectionCategory(cat.id)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${activeObjectionCategory === cat.id
-                          ? "bg-blue-600 text-white shadow-xs"
-                          : "bg-slate-100 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900"
+                    ].map((cat) => {
+                      const isActive = activeObjectionCategory === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => setActiveObjectionCategory(cat.id)}
+                          className={`relative px-3 py-1 rounded-full text-xs font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-blue-400/50 ${
+                            isActive
+                              ? "text-blue-700"
+                              : "text-slate-600 hover:text-blue-700/80"
                           }`}
-                      >
-                        {cat.label}
-                      </button>
-                    ))}
+                        >
+                          {isActive && (
+                            <motion.span
+                              layoutId="objection-category-pill"
+                              transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                              className="absolute inset-0 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06),0_2px_8px_-2px_rgba(29,78,216,0.12)] ring-1 ring-blue-700/15"
+                            />
+                          )}
+                          <span className="relative z-10">{cat.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
                 {/* Objection Items List: Editable Title Input + Answer Textarea (NO Tags) */}
                 <div className="space-y-3">
+                  <AnimatePresence initial={false}>
                   {(objectionPlaybook.items || [])
                     .filter((item) => {
                       const matchesCategory =
@@ -106,8 +119,13 @@ export function ObjectionPlaybookTab({
                       return matchesCategory && matchesQuery;
                     })
                     .map((item, idx) => (
-                      <div
+                      <motion.div
                         key={item.id || idx}
+                        layout
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
                         className="p-4 bg-slate-50 border border-slate-200/90 rounded-xl space-y-3 relative group"
                       >
                         <div className="flex items-center justify-between gap-3">
@@ -196,8 +214,9 @@ export function ObjectionPlaybookTab({
                             className="w-full text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-3 py-1.5 focus:border-blue-500 focus:outline-none"
                           />
                         </div>
-                      </div>
+                      </motion.div>
                     ))}
+                  </AnimatePresence>
                 </div>
 
                 {/* Add New Objection Item Button */}
@@ -217,7 +236,7 @@ export function ObjectionPlaybookTab({
                       items: [...(objectionPlaybook.items || []), newItem],
                     });
                   }}
-                  className="w-full py-2.5 border border-dashed border-slate-300 hover:border-blue-400 text-xs font-semibold text-slate-600 hover:text-blue-700 rounded-xl flex items-center justify-center gap-1.5 bg-slate-50/60 hover:bg-blue-50/40 transition-colors cursor-pointer"
+                  className="t-btn-outline w-full py-2.5 text-xs font-semibold text-blue-700 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Custom Objection Counter</span>
