@@ -373,7 +373,6 @@ export class AuthService {
         },
         tls: {
           servername: rawHost,
-          rejectUnauthorized: false,
         },
       });
 
@@ -391,7 +390,9 @@ export class AuthService {
       return { success: true };
     } catch (err: any) {
       this.logger.error('Failed to send verification email', err);
-      this.logger.warn(`Fallback Sign-In Link for ${to}: ${url}`);
+      if (process.env.NODE_ENV === 'development') {
+        this.logger.warn(`Fallback Sign-In Link for ${to}: ${url}`);
+      }
       return { success: false, error: err.message };
     }
   }

@@ -84,7 +84,7 @@ export class SalesChatController {
           if (typeof this.salesChatService.shouldDeliverChatEventToUser === 'function') {
             const allowed = await this.salesChatService
               .shouldDeliverChatEventToUser(companyId, user, event)
-              .catch(() => true);
+              .catch(() => false);
             if (!allowed) return;
           }
           subscriber.next({
