@@ -32,10 +32,10 @@ export class V1BioLinksController {
     const bioPage = await this.prisma.bioPage.findUnique({
       where: { companyId },
       include: {
-        links: { orderBy: { position: 'asc' } },
-        products: { orderBy: { position: 'asc' } },
-        socialButtons: { orderBy: { position: 'asc' } },
-        faqs: { orderBy: { position: 'asc' } },
+        links: { orderBy: { order: 'asc' } },
+        products: { orderBy: { order: 'asc' } },
+        socialButtons: { orderBy: { order: 'asc' } },
+        faqs: { orderBy: { order: 'asc' } },
       },
     });
     if (!bioPage) {
@@ -101,7 +101,23 @@ export class V1BioLinksController {
     }
 
     const bioPage = await this.getBioPageOrThrow(req.companyId);
-    const maxPos = bioPage.links.reduce((max, l) => Math.max(max, l.position), -1);
+    let isValidUrl = false;
+    try {
+      const parsedUrl = new URL(body.url);
+      isValidUrl =
+        parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:';
+    } catch {
+      isValidUrl = false;
+    }
+    if (!isValidUrl) {
+      throw new BadRequestException({
+        status: 'error',
+        message: 'url must be a valid http or https URL',
+        code: 400,
+      });
+    }
+
+    const maxOrder = bioPage.links.reduce((max, l) => Math.max(max, l.order), -1);
 
     const created = await this.prisma.bioLink.create({
       data: {
@@ -110,7 +126,7 @@ export class V1BioLinksController {
         url: body.url.trim(),
         subtitle: body.subtitle?.trim() || null,
         isActive: body.isActive !== undefined ? Boolean(body.isActive) : true,
-        position: maxPos + 1,
+        order: maxOrder + 1,
       },
     });
 
@@ -167,10 +183,10 @@ export class V1BioLinksController {
 
     const [views, clicks, leads] = await Promise.all([
       this.prisma.bioAnalyticsEvent.count({
-        where: { bioPageId: bioPage.id, eventType: 'PAGE_VIEW', createdAt: { gte: since } },
+        where: { bioPageId: bioPage.id, type: 'view', createdAt: { gte: since } },
       }),
       this.prisma.bioAnalyticsEvent.count({
-        where: { bioPageId: bioPage.id, eventType: 'LINK_CLICK', createdAt: { gte: since } },
+        where: { bioPageId: bioPage.id, type: 'click', createdAt: { gte: since } },
       }),
       this.prisma.bioLead.count({
         where: { bioPageId: bioPage.id, createdAt: { gte: since } },
