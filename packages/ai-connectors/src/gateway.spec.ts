@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AiGatewayService } from './gateway';
+import * as adapters from './adapters';
 import { encryptApiKey } from './crypto';
 
 describe('AiGatewayService.dispatchWithFallback', () => {
@@ -99,5 +100,55 @@ describe('AiGatewayService.dispatchWithFallback', () => {
         request: { messages: [{ role: 'user', content: 'hi' }] },
       }),
     ).rejects.toThrow(/No active AI providers configured/);
+  });
+
+  it('caps fallback execution to at most 3 candidates', async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 503,
+      text: async () => 'down',
+    } as any);
+
+    const connectors = (['groq', 'openai', 'mistral', 'cohere'] as const).map((providerKey, idx) => ({
+      providerKey,
+      encryptedApiKey: encryptApiKey(`key_${idx}`),
+      modelId: `model_${idx}`,
+      fallbackTier: idx + 1,
+      isActive: true,
+    }));
+
+    await expect(
+      AiGatewayService.dispatchWithFallback({
+        connectors,
+        request: { messages: [{ role: 'user', content: 'hi' }] },
+      }),
+    ).rejects.toThrow(/All configured AI providers failed/);
+
+    expect(global.fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it('clamps timeoutMs to 1000-15000ms before calling the adapter', async () => {
+    const executeCompletion = vi.fn().mockResolvedValue({ text: 'ok', latencyMs: 1 });
+    vi.spyOn(adapters, 'getProviderAdapter').mockReturnValue({
+      providerKey: 'groq',
+      testConnection: vi.fn(),
+      executeCompletion,
+    });
+
+    await AiGatewayService.dispatchWithFallback({
+      connectors: [],
+      systemFallbackKey: 'sys_groq_key',
+      timeoutMs: 300_000,
+      request: { messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(executeCompletion).toHaveBeenLastCalledWith(expect.objectContaining({ timeoutMs: 15000 }));
+
+    await AiGatewayService.dispatchWithFallback({
+      connectors: [],
+      systemFallbackKey: 'sys_groq_key',
+      timeoutMs: 100,
+      request: { messages: [{ role: 'user', content: 'hi' }] },
+    });
+    expect(executeCompletion).toHaveBeenLastCalledWith(expect.objectContaining({ timeoutMs: 1000 }));
   });
 });
