@@ -110,7 +110,10 @@ export class SalesChatFollowUpService {
       try {
         const [recentMessages, company, salesPromptRecord, profile] = await Promise.all([
           this.prisma.message.findMany({
-            where: { conversationId: followUp.conversationId },
+            where: {
+              conversationId: followUp.conversationId,
+              messageType: { not: 'INTERNAL_NOTE' },
+            },
             orderBy: { sentAt: 'desc' },
             take: 20,
           }),
@@ -173,7 +176,9 @@ Brand Voice & Guidelines:
 ${systemInstructions}
 
 Recent direct message conversation transcript:
+<conversation_transcript>
 ${transcript || 'No previous messages.'}
+</conversation_transcript>
 
 Task:
 Write a warm, natural, human-like follow-up check-in direct message (under 160 characters) to politely re-engage the prospect. Do NOT repeat yourself. Ask 1 gentle question or offer help based on their last topic.
