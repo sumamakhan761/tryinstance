@@ -15,34 +15,48 @@ export class CrmAudienceListService {
         { pinnedOrder: 'asc' },
         { createdAt: 'desc' },
       ],
-      include: {
-        members: {
-          include: {
-            contactCapture: {
-              select: {
-                id: true,
-                emails: true,
-                phoneNumbers: true,
-              },
-            },
-          },
-        },
-      },
     });
 
+    if (lists.length === 0) return [];
+
+    // Aggregate member counts in PostgreSQL instead of loading all member/contact rows into memory.
+    const stats = await this.prisma.client.$queryRaw<
+      Array<{
+        audienceListId: string;
+        totalContacts: bigint | number;
+        emailCount: bigint | number;
+        phoneCount: bigint | number;
+      }>
+    >`
+      SELECT
+        m."audienceListId" AS "audienceListId",
+        COUNT(*)::int AS "totalContacts",
+        COALESCE(SUM(CASE WHEN jsonb_typeof(c."emails") = 'array' THEN CASE WHEN jsonb_array_length(c."emails") > 0 THEN 1 ELSE 0 END ELSE 0 END), 0)::int AS "emailCount",
+        COALESCE(SUM(CASE WHEN jsonb_typeof(c."phoneNumbers") = 'array' THEN CASE WHEN jsonb_array_length(c."phoneNumbers") > 0 THEN 1 ELSE 0 END ELSE 0 END), 0)::int AS "phoneCount"
+      FROM "AudienceListMember" AS m
+      JOIN "AudienceList" AS l ON l.id = m."audienceListId"
+      LEFT JOIN "ContactCapture" AS c ON c.id = m."contactCaptureId"
+      WHERE l."companyId" = ${companyId}
+      GROUP BY m."audienceListId"
+    `;
+
+    const statsByListId = new Map(
+      stats.map((row) => [
+        row.audienceListId,
+        {
+          totalContacts: Number(row.totalContacts || 0),
+          emailCount: Number(row.emailCount || 0),
+          phoneCount: Number(row.phoneCount || 0),
+        },
+      ]),
+    );
+
     return lists.map((list) => {
-      const totalContacts = list.members.length;
-      let emailCount = 0;
-      let phoneCount = 0;
-      for (const m of list.members) {
-        const c = m.contactCapture;
-        if (Array.isArray(c?.emails) && (c.emails as string[]).length > 0) {
-          emailCount++;
-        }
-        if (Array.isArray(c?.phoneNumbers) && (c.phoneNumbers as string[]).length > 0) {
-          phoneCount++;
-        }
-      }
+      const counts = statsByListId.get(list.id) ?? {
+        totalContacts: 0,
+        emailCount: 0,
+        phoneCount: 0,
+      };
 
       return {
         id: list.id,
@@ -52,9 +66,9 @@ export class CrmAudienceListService {
         color: list.color,
         isPinned: list.isPinned,
         pinnedOrder: list.pinnedOrder,
-        totalContacts,
-        emailCount,
-        phoneCount,
+        totalContacts: counts.totalContacts,
+        emailCount: counts.emailCount,
+        phoneCount: counts.phoneCount,
         createdAt: list.createdAt,
         updatedAt: list.updatedAt,
       };
