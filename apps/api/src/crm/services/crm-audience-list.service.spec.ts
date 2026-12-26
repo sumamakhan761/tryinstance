@@ -1,3 +1,4 @@
+import { describe, expect, it, vi } from 'vitest';
 import { CrmAudienceListService } from './crm-audience-list.service';
 
 describe('CrmAudienceListService.getAudienceLists', () => {
@@ -18,8 +19,8 @@ describe('CrmAudienceListService.getAudienceLists', () => {
   }
 
   it('returns zero counts for an empty list and does not use include to load members', async () => {
-    const findMany = jest.fn().mockResolvedValue([makeList('list-empty', 'Empty')]);
-    const queryRaw = jest.fn().mockResolvedValue([]);
+    const findMany = vi.fn().mockResolvedValue([makeList('list-empty', 'Empty')]);
+    const queryRaw = vi.fn().mockResolvedValue([]);
     const prisma = {
       client: {
         audienceList: { findMany },
@@ -43,12 +44,12 @@ describe('CrmAudienceListService.getAudienceLists', () => {
   });
 
   it('returns correct counts for email-only, phone-only, and mixed lists', async () => {
-    const findMany = jest.fn().mockResolvedValue([
+    const findMany = vi.fn().mockResolvedValue([
       makeList('list-email', 'Email Only'),
       makeList('list-phone', 'Phone Only'),
       makeList('list-mixed', 'Mixed'),
     ]);
-    const queryRaw = jest.fn().mockResolvedValue([
+    const queryRaw = vi.fn().mockResolvedValue([
       { audienceListId: 'list-email', totalContacts: 2, emailCount: 2, phoneCount: 0 },
       { audienceListId: 'list-phone', totalContacts: 3, emailCount: 0, phoneCount: 3 },
       { audienceListId: 'list-mixed', totalContacts: 4, emailCount: 3, phoneCount: 2 },
@@ -88,8 +89,8 @@ describe('CrmAudienceListService.getAudienceLists', () => {
   });
 
   it('returns empty array without querying raw stats when there are no lists', async () => {
-    const findMany = jest.fn().mockResolvedValue([]);
-    const queryRaw = jest.fn();
+    const findMany = vi.fn().mockResolvedValue([]);
+    const queryRaw = vi.fn();
     const prisma = {
       client: {
         audienceList: { findMany },
