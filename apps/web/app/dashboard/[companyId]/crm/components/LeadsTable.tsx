@@ -425,7 +425,7 @@ export default function LeadsTable({ instagramAccountId, basePath }: LeadsTableP
   };
 
   const handleRunDrawerSelfReflection = async () => {
-    if (!selectedLead?.conversationId) return;
+    if (isViewer || !selectedLead?.conversationId) return;
     setIsRunningReflection(true);
     try {
       const res = await fetch(`/api/sales-chat/conversations/${selectedLead.conversationId}/self-reflection`, {

@@ -546,7 +546,7 @@ export default function SalesChatInterface({
   };
 
   const handleSyncMeta = async () => {
-    if (!selectedConversation || isSyncingMeta) return;
+    if (isViewer || !selectedConversation || isSyncingMeta) return;
     setIsSyncingMeta(true);
     try {
       const res = await fetch(`/api/sales-chat/conversations/${selectedConversation.id}/sync-meta`, {
@@ -575,7 +575,7 @@ export default function SalesChatInterface({
   const [isSyncingAllMeta, setIsSyncingAllMeta] = useState(false);
 
   const handleSyncAllMeta = async () => {
-    if (isSyncingAllMeta) return;
+    if (isViewer || isSyncingAllMeta) return;
     setIsSyncingAllMeta(true);
     try {
       const res = await fetch('/api/sales-chat/sync-all-meta', { method: 'POST' });
@@ -599,7 +599,7 @@ export default function SalesChatInterface({
   };
 
   const handleRunSelfReflection = async () => {
-    if (!selectedConversation || isRunningReflection) return;
+    if (isViewer || !selectedConversation || isRunningReflection) return;
     setIsRunningReflection(true);
     try {
       const res = await fetch(`/api/sales-chat/conversations/${selectedConversation.id}/self-reflection`, {
