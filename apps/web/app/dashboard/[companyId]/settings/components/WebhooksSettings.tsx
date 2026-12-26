@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Loader2, Zap } from "lucide-react";
+import { Check, Loader2, Plus, Trash2, X, Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "@/lib/toast";
 
@@ -67,10 +67,12 @@ export default function WebhooksSettings() {
     try {
       setIsLoading(true);
       const res = await fetch("/api/webhooks");
-      if (res.ok) {
-        const json = await res.json();
-        setWebhooks(json.data || []);
+      if (!res.ok) {
+        toast.error(t("errors.fetchFailed"));
+        return;
       }
+      const json = await res.json();
+      setWebhooks(json.data || []);
     } catch {
       toast.error(t("errors.fetchFailed"));
     } finally {
@@ -124,14 +126,14 @@ export default function WebhooksSettings() {
         method: "POST",
       });
 
-      const json = await res.json();
-      const result = json.data;
+      const json = await res.json().catch(() => ({}));
+      const result = json?.data;
 
-      if (res.ok && result.success) {
+      if (res.ok && result?.success) {
         toast.success(result.message || "Webhook delivered successfully!");
         fetchWebhooks();
       } else {
-        toast.error(result.message || t("errors.testFailed"));
+        toast.error(result?.message || json?.message || t("errors.testFailed"));
       }
     } catch (err: any) {
       toast.error(err.message || t("errors.testFailed"));
@@ -148,24 +150,29 @@ export default function WebhooksSettings() {
       });
 
       if (!res.ok) {
-        throw new Error(t("errors.deleteFailed"));
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err?.message || t("errors.deleteFailed"));
       }
 
       setWebhooks((prev) => prev.filter((w) => w.id !== id));
       setDeleteConfirmId(null);
       toast.success(t("success.deleted"));
-    } catch {
-      toast.error(t("errors.deleteFailed"));
+    } catch (err: any) {
+      toast.error(err?.message || t("errors.deleteFailed"));
     } finally {
       setIsDeleting(false);
     }
   };
 
-  const copyToClipboard = (text: string, id: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
-    toast.success(t("copied"));
-    setTimeout(() => setCopiedId(null), 2000);
+  const copyToClipboard = async (text: string, id: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      toast.success(t("copied"));
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      toast.error("Failed to copy to clipboard");
+    }
   };
 
   const toggleEvent = (eventId: string) => {
@@ -199,9 +206,7 @@ export default function WebhooksSettings() {
           onClick={() => setIsModalOpen(true)}
           className="t-btn-primary inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
+          <Plus className="w-4 h-4" />
           {t("actions.createNew")}
         </button>
       </div>
@@ -212,9 +217,7 @@ export default function WebhooksSettings() {
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
+                <Check className="w-4 h-4" />
               </span>
               <h3 className="text-sm font-semibold text-emerald-900 font-display">
                 {t("newWebhookAlert.title")}
@@ -245,7 +248,7 @@ export default function WebhooksSettings() {
       )}
 
       {/* Webhooks Table */}
-      <div className="bg-white border border-slate-200/80 rounded-xl overflow-hidden shadow-sm">
+      <div className="t-card overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
             {t("table.header")}
@@ -262,9 +265,7 @@ export default function WebhooksSettings() {
         ) : webhooks.length === 0 ? (
           <div className="p-10 text-center space-y-3">
             <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-100 text-slate-400">
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
-              </svg>
+              <Zap className="w-6 h-6" />
             </div>
             <p className="text-sm font-medium text-slate-600">
               {t("table.empty")}
@@ -369,14 +370,7 @@ export default function WebhooksSettings() {
                         className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded transition-colors cursor-pointer"
                         title={t("actions.delete")}
                       >
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                          />
-                        </svg>
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     )}
                   </AnimatePresence>
@@ -424,9 +418,7 @@ export default function WebhooksSettings() {
                   aria-label={t("actions.cancel")}
                   className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg p-1 cursor-pointer"
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                  </svg>
+                  <X className="w-5 h-5" />
                 </button>
               </div>
 
