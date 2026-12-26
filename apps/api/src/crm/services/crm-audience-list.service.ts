@@ -31,8 +31,8 @@ export class CrmAudienceListService {
       SELECT
         m."audienceListId" AS "audienceListId",
         COUNT(*)::int AS "totalContacts",
-        COALESCE(SUM(CASE WHEN jsonb_typeof(c."emails") = 'array' AND jsonb_array_length(c."emails") > 0 THEN 1 ELSE 0 END), 0)::int AS "emailCount",
-        COALESCE(SUM(CASE WHEN jsonb_typeof(c."phoneNumbers") = 'array' AND jsonb_array_length(c."phoneNumbers") > 0 THEN 1 ELSE 0 END), 0)::int AS "phoneCount"
+        COALESCE(SUM(CASE WHEN jsonb_typeof(c."emails") = 'array' THEN CASE WHEN jsonb_array_length(c."emails") > 0 THEN 1 ELSE 0 END ELSE 0 END), 0)::int AS "emailCount",
+        COALESCE(SUM(CASE WHEN jsonb_typeof(c."phoneNumbers") = 'array' THEN CASE WHEN jsonb_array_length(c."phoneNumbers") > 0 THEN 1 ELSE 0 END ELSE 0 END), 0)::int AS "phoneCount"
       FROM "AudienceListMember" AS m
       JOIN "AudienceList" AS l ON l.id = m."audienceListId"
       LEFT JOIN "ContactCapture" AS c ON c.id = m."contactCaptureId"
