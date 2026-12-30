@@ -68,6 +68,13 @@ Before clicking **Verify and Save**, switch **App Mode** from **Development** to
 
 Click **Verify and Save**.
 
+> **Webhook signatures are always checked.** Set `INSTAGRAM_APP_SECRET`
+> (or `META_APP_SECRET`) in your `.env` file, even for local development.
+> If it is missing, incoming webhooks fail with `401 Unauthorized`. For
+> local test requests that have no signature, such as a manual `curl`
+> test, also set `ALLOW_UNSIGNED_WEBHOOKS=true`. Only do this outside
+> production.
+
 ---
 
 ## Step 6: Subscribe to Webhook Fields
