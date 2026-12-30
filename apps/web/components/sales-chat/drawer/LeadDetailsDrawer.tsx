@@ -780,7 +780,7 @@ export function LeadDetailsDrawer({
                         <button
                           type="button"
                           onClick={handleRunSelfReflection}
-                          disabled={isRunningReflection}
+                          disabled={isViewer || isRunningReflection}
                           className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-semibold rounded-lg transition-colors cursor-pointer disabled:opacity-50"
                           title="Analyze chat history, auto-update stage/summary and add AI insight note"
                         >

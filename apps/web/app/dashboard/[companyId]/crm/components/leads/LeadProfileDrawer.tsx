@@ -850,7 +850,7 @@ export function LeadProfileDrawer({
                       <button
                         type="button"
                         onClick={handleRunDrawerSelfReflection}
-                        disabled={isRunningReflection || !selectedLead.conversationId}
+                        disabled={isViewer || isRunningReflection || !selectedLead.conversationId}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 text-xs font-semibold rounded-xl transition-colors cursor-pointer disabled:opacity-50 shadow-2xs"
                         title="Trigger autonomous AI reflection to analyze lead history and post insight note"
                       >
