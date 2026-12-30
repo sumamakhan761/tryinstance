@@ -270,11 +270,39 @@ export class DbJobPoller {
 
       // Non-blocking reschedule (rate limits, pacing, or video container transcoding in progress)
       if (err?.isRateLimit || err?.name === 'RateLimitRescheduleError' || err?.name === 'ContainerNotReadyError') {
-        const retrySeconds = Math.max(1, err.retryAfterSeconds || 10);
-        // Add 0.5s - 2.5s jitter to smoothly stagger burst jobs across multiple worker replicas
-        const jitterSeconds = Math.random() * 2 + 0.5;
-        const nextRun = new Date(Date.now() + (retrySeconds + jitterSeconds) * 1000);
-        console.log(
+
+        const jobAge = Date.now() - new Date(candidate.createdAt).getTime();
+
+        const TWO_HOURS = 2 * 60 * 60 * 1000;
+        const TWENTY_FOUR_HOURS = 24 * 60 * 60 * 1000;
+
+        let errorMessage : string | null = null;
+
+        if(err?.name === 'ContainerNotReadyError' && jobAge > TWO_HOURS) {
+          errorMessage = 'Timed out waiting for Instagram media processing';
+        }
+        else if(err?.name !== 'ContainerNotReadyError' && (err?.isRateLimit || err?.name === 'RateLimitRescheduleError') && jobAge > TWENTY_FOUR_HOURS) {
+          errorMessage = 'Expired waiting for Meta rate limit';
+        }
+
+        if(errorMessage) {
+          await prisma.backgroundJob.updateMany({
+            where : {id : candidate.id},
+            data : {
+              status : 'FAILED',
+              lastError : errorMessage,
+              lockedAt : null,
+              lockedBy : null,
+            }
+          });
+
+          return;
+        }
+          const retrySeconds = Math.max(1, err.retryAfterSeconds || 10);
+          // Add 0.5s - 2.5s jitter to smoothly stagger burst jobs across multiple worker replicas
+          const jitterSeconds = Math.random() * 2 + 0.5;
+          const nextRun = new Date(Date.now() + (retrySeconds + jitterSeconds) * 1000);
+          console.log(
           `[DbJobPoller:${lane}] BackgroundJob ${candidate.id} deferred (${err.reason || err.name || 'reschedule'}). ` +
           `Rescheduling for ${nextRun.toISOString()} (attempts preserved at ${candidate.attempts}).`,
         );
